@@ -4,6 +4,7 @@
 require "rails_helper"
 
 RSpec.describe "Ticket technician assignment", type: :request do
+  let(:company) { Company.create!(name: "Assignment test company") }
   let(:manager) { assignment_user("manager") }
   let(:reporter) { assignment_user("reporter") }
   let!(:technician) { assignment_user("technician") }
@@ -19,7 +20,7 @@ RSpec.describe "Ticket technician assignment", type: :request do
 
   def assignment_user(role, identifier = role)
     User.create!(name: identifier.humanize, email: "assignment-request-#{identifier}@example.com",
-                 password: "password123", role: role)
+                 password: "password123", role: role, company: company)
   end
 
   def log_in(user, session: self)

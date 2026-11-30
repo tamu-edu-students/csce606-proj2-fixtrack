@@ -1,6 +1,7 @@
 require "rails_helper"
 
 RSpec.describe MaintenanceTicket, type: :model do
+  let(:company) { Company.create!(name: "Assignment test company") }
   let(:reporter) { assignment_user("reporter", "reporter") }
   let(:technician) { assignment_user("technician", "original") }
   let(:replacement) { assignment_user("technician", "replacement") }
@@ -16,7 +17,7 @@ RSpec.describe MaintenanceTicket, type: :model do
 
   def assignment_user(role, identifier)
     User.create!(name: identifier.humanize, email: "assignment-#{identifier}@example.com",
-                 password: "password123", role: role)
+                 password: "password123", role: role, company: company)
   end
 
   describe "technician assignment eligibility" do
@@ -34,7 +35,7 @@ RSpec.describe MaintenanceTicket, type: :model do
 
     def create_assignment_user(role)
       User.create!(name: role.humanize, email: "assignment-#{role}@example.com",
-                   password: "password123", role: role)
+                   password: "password123", role: role, company: company)
     end
 
     it "persists an unassigned ticket" do
@@ -42,7 +43,8 @@ RSpec.describe MaintenanceTicket, type: :model do
       expect(ticket.reload.assigned_technician).to be_nil
     end
 
-    it "persists an existing technician without a company" do
+    it "persists a legacy technician without a company" do
+      technician.update_column(:company_id, nil)
       expect(technician.company).to be_nil
       ticket.assigned_technician = technician
 

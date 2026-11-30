@@ -1,6 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "maintenance_tickets/show", type: :view do
+  let(:company) { Company.create!(name: "Ticket details test company") }
   let(:equipment) do
     Equipment.create!(
       name: "Water Pump",
@@ -14,7 +15,8 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       name: "Jamie Reporter",
       email: "jamie@example.com",
       password: "password",
-      role: "reporter"
+      role: "reporter",
+      company: company
     )
   end
   let(:ticket) do
@@ -95,7 +97,8 @@ RSpec.describe "maintenance_tickets/show", type: :view do
         name: "Taylor Technician",
         email: "taylor@example.com",
         password: "password",
-        role: "technician"
+        role: "technician",
+        company: company
       )
     end
 
@@ -313,7 +316,8 @@ RSpec.describe "maintenance_tickets/show", type: :view do
           name: "Another Reporter",
           email: "another-reporter@example.com",
           password: "password",
-          role: "reporter"
+          role: "reporter",
+          company: company
         )
       )
       signed_in_user = reporter
@@ -334,7 +338,8 @@ RSpec.describe "maintenance_tickets/show", type: :view do
           name: "Another Reporter",
           email: "another-reporter@example.com",
           password: "password",
-          role: "reporter"
+          role: "reporter",
+          company: company
         )
       )
       signed_in_user = reporter
