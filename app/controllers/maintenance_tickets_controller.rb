@@ -144,6 +144,8 @@ class MaintenanceTicketsController < ApplicationController
   end
 
   def normalize_status_for_repair_records(ticket)
+    # Viewing history must not change a ticket on behalf of a former technician.
+    return if current_user.technician? && ticket.assigned_technician_id != current_user.id
     return unless ticket.repair_records.exists?
     return unless STATUSES_BEFORE_REPAIR.include?(ticket.status)
 
@@ -159,7 +161,11 @@ class MaintenanceTicketsController < ApplicationController
   def show_scope
     return MaintenanceTicket.all unless current_user&.technician?
 
-    technician_ticket_scope.or(MaintenanceTicket.where(reporter: current_user))
+    # Authorship grants history access without adding the ticket to the work queue.
+    authored_ticket_ids = RepairRecord.where(technician: current_user).select(:maintenance_ticket_id)
+    technician_ticket_scope
+      .or(MaintenanceTicket.where(reporter: current_user))
+      .or(MaintenanceTicket.where(id: authored_ticket_ids))
   end
 
   def technician_ticket_scope

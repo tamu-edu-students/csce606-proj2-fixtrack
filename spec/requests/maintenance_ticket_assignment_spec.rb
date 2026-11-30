@@ -40,17 +40,24 @@ RSpec.describe "Ticket technician assignment", type: :request do
     session
   end
 
-  def expect_ticket_visibility(session, visible:)
+  def expect_ticket_visibility(session, visible:, history_only: false)
     session.get maintenance_tickets_path
     expect(session.response).to have_http_status(:ok)
     links = Nokogiri::HTML(session.response.body).css("tbody a").map { |link| link["href"] }
     expect(links.include?(maintenance_ticket_path(ticket))).to eq(visible)
     session.get maintenance_ticket_path(ticket)
-    expect(session.response).to have_http_status(visible ? :ok : :not_found)
-    if visible
+    expect(session.response).to have_http_status(visible || history_only ? :ok : :not_found)
+    if visible || history_only
       html = Nokogiri::HTML(session.response.body)
-      expect(html.at_css(".ticket-details__assignee dd").text).to eq(ticket.reload.assigned_technician.name)
-      expect(html.at_css("form[data-repair-add-form]")).to be_present
+      expect(html.at_css(".ticket-details__assignee dd").text).to eq(ticket.reload.assigned_technician&.name || "Unassigned")
+      if history_only
+        expect(html.at_css("form[data-repair-add-form]")).to be_nil
+        expect(html.at_css("[data-repair-record-edit]")).to be_nil
+        expect(html.at_css("[data-repair-delete-start]")).to be_nil
+        expect(html.at_css(".ticket-status-update form")).to be_nil
+      else
+        expect(html.at_css("form[data-repair-add-form]")).to be_present
+      end
       expect(html.at_css(".ticket-technician-assignment")).to be_nil
     end
   end
@@ -249,6 +256,34 @@ RSpec.describe "Ticket technician assignment", type: :request do
 
   context "queue updates and technician access" do
     %w[manager admin].each do |role|
+      it "lets a #{role} find tickets awaiting verification through a dedicated filter" do
+        manager.update_column(:role, "admin") if role == "admin"
+        session = signed_in_session(manager)
+        ticket.update!(status: "ready_for_verification", assigned_technician: technician)
+        active = MaintenanceTicket.create!(title: "Active repair", description: "Work continues.", priority: "low",
+                                           status: "in_progress", equipment: equipment, reporter: reporter,
+                                           assigned_technician: replacement)
+
+        session.get manager_maintenance_tickets_path, params: { status: "ready_for_verification" }
+        expect(session.response).to have_http_status(:ok)
+        html = Nokogiri::HTML(session.response.body)
+        selected_filter = html.at_css('select[name="status"] option[selected]')
+        expect(selected_filter["value"]).to eq("ready_for_verification")
+        expect(selected_filter.text).to eq("Ready for Verification")
+        links = html.css("tbody th a").map { |link| link["href"] }
+        expect(links).to eq([ maintenance_ticket_path(ticket) ])
+
+        session.get manager_maintenance_tickets_path
+        expect(session.response).to have_http_status(:ok)
+        links = Nokogiri::HTML(session.response.body).css("tbody th a").map { |link| link["href"] }
+        expect(links).to eq([ maintenance_ticket_path(active) ])
+
+        ticket.update!(status: "closed")
+        session.get manager_maintenance_tickets_path, params: { status: "ready_for_verification" }
+        expect(session.response).to have_http_status(:ok)
+        expect(session.response.body).to include("No tickets ready for verification.")
+      end
+
       it "updates only the intended #{role} queue row after assignment, rejection, reassignment, and clearing" do
         manager.update_column(:role, "admin") if role == "admin"
         session = signed_in_session(manager)
@@ -273,7 +308,7 @@ RSpec.describe "Ticket technician assignment", type: :request do
       end
     end
 
-    it "transfers technician visibility and repair access, then removes access when cleared" do
+    it "transfers repair editing access while preserving the author's read-only history access" do
       manager_session = signed_in_session(manager)
       original_session = signed_in_session(technician)
       replacement_session = signed_in_session(replacement)
@@ -288,22 +323,62 @@ RSpec.describe "Ticket technician assignment", type: :request do
       assign_technician(replacement.id, session: manager_session)
       expect(manager_session.response).to have_http_status(:see_other)
       expect(ticket.reload.status).to eq("in_progress")
-      expect_ticket_visibility(original_session, visible: false)
+      expect_ticket_visibility(original_session, visible: false, history_only: true)
       expect_ticket_visibility(replacement_session, visible: true)
+      expect(replacement_session.response.body).to include("Inspection", "Original findings.")
+      original_session.get edit_maintenance_ticket_repair_record_path(ticket, repair)
+      expect(original_session.response).to have_http_status(:not_found)
       original_session.post maintenance_ticket_repair_records_path(ticket), params: { repair_record: { title: "Unauthorized" } }
       expect(original_session.response).to have_http_status(:not_found)
       original_session.patch maintenance_ticket_repair_record_path(ticket, repair), params: { repair_record: { title: "Unauthorized" } }
       expect(original_session.response).to have_http_status(:not_found)
       original_session.delete maintenance_ticket_repair_record_path(ticket, repair)
       expect(original_session.response).to have_http_status(:not_found)
+      original_session.patch update_maintenance_ticket_status_path(ticket), params: { status: "ready_for_verification" }
+      expect(original_session.response).to have_http_status(:redirect)
+      expect(URI.parse(original_session.response.location).path).to eq(maintenance_ticket_path(ticket))
+      expect(ticket.reload.status).to eq("in_progress")
+      expect(repair.reload.attributes).to eq(original_repair)
+      replacement_session.patch maintenance_ticket_repair_record_path(ticket, repair),
+                                params: { repair_record: { title: "Updated inspection", description: "Updated findings.",
+                                                           technician_id: replacement.id } }
+      expect(replacement_session.response).to have_http_status(:redirect)
+      expect(URI.parse(replacement_session.response.location).path).to eq(maintenance_ticket_path(ticket))
+      expect(repair.reload.title).to eq("Updated inspection")
+      expect(repair.description).to eq("Updated findings.")
+      expect(repair.technician).to eq(technician)
+      expect(repair.attributes.except("title", "description", "updated_at"))
+        .to eq(original_repair.except("title", "description", "updated_at"))
+      updated_repair = repair.attributes
       assign_technician("", session: manager_session)
       expect(manager_session.response).to have_http_status(:see_other)
       expect(ticket.reload.assigned_technician).to be_nil
       expect(ticket.status).to eq("in_progress")
-      expect_ticket_visibility(original_session, visible: false)
+      expect_ticket_visibility(original_session, visible: false, history_only: true)
+      expect(original_session.response.body).to include("Updated inspection", "Updated findings.")
       expect_ticket_visibility(replacement_session, visible: false)
       expect(ticket.repair_records.count).to eq(1)
-      expect(repair.reload.attributes).to eq(original_repair)
+      expect(repair.reload.attributes).to eq(updated_repair)
+    end
+
+    %w[assigned in_progress ready_for_verification closed].each do |status|
+      it "allows an author to read #{status} history without changing persisted data or exposing it to unrelated technicians" do
+        ticket.update!(status: "in_progress", assigned_technician: technician)
+        repair = ticket.repair_records.create!(technician: technician, title: "Inspection", description: "Original findings.")
+        assign_technician(replacement.id, session: signed_in_session(manager))
+        expect(ticket.reload.assigned_technician).to eq(replacement)
+        ticket.update!(status: status)
+        original_ticket, original_repair = ticket.attributes, repair.attributes
+
+        author_session = signed_in_session(technician)
+        expect_ticket_visibility(author_session, visible: false, history_only: true)
+        expect(author_session.response.body).to include("Inspection", "Original findings.")
+        expect(ticket.reload.attributes).to eq(original_ticket)
+        expect(repair.reload.attributes).to eq(original_repair)
+
+        unrelated_session = signed_in_session(assignment_user("technician", "unrelated"))
+        expect_ticket_visibility(unrelated_session, visible: false)
+      end
     end
 
     it "retains reporter access after handoff without retaining the former technician's repair editor" do
