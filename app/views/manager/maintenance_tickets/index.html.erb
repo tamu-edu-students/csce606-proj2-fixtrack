@@ -6,7 +6,7 @@
   <%= form_with url: manager_maintenance_tickets_path, method: :get, class: "ticket-queue__filters" do %>
     <div>
       <%= label_tag :status, "Show tickets" %>
-      <%= select_tag :status, options_for_select([["Active", "submitted"], ["Closed", "closed"], ["All", "all"]], @queue.status) %>
+      <%= select_tag :status, options_for_select([["Active", "submitted"], ["Ready for Verification", "ready_for_verification"], ["Closed", "closed"], ["All", "all"]], @queue.status) %>
     </div>
     <div>
       <%= label_tag :sort, "Order by" %>
@@ -21,7 +21,7 @@
       <p>No tickets on this page.</p>
       <%= link_to "Back to first page", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort) %>
     <% else %>
-      <p><%= { "submitted" => "No active tickets.", "closed" => "No closed tickets.", "all" => "No tickets yet." }.fetch(@queue.status) %></p>
+      <p><%= { "submitted" => "No active tickets.", "ready_for_verification" => "No tickets ready for verification.", "closed" => "No closed tickets.", "all" => "No tickets yet." }.fetch(@queue.status) %></p>
       <% unless @queue.status == "all" %>
         <%= link_to "View all tickets", manager_maintenance_tickets_path(status: "all", sort: @queue.sort) %>
       <% end %>
