@@ -20,6 +20,7 @@ class MaintenanceTicket < ApplicationRecord
              optional: true
 
   has_many :repair_records
+  has_many :ticket_review_events
 
   def assignment_allowed?
     ASSIGNABLE_STATUSES.include?(status)
@@ -80,6 +81,19 @@ class MaintenanceTicket < ApplicationRecord
 
   validate :equipment_id_must_reference_existing_equipment
   validate :assigned_technician_must_be_eligible
+
+  def manager_override_by?(user)
+    user&.manager? &&
+      user.id != reporter_id &&
+      user.company_id.present? &&
+      user.company_id == reporter.company_id
+  end
+
+  def reviewable_by?(user)
+    user.present? &&
+      (user.id == reporter_id || manager_override_by?(user))
+  end
+
 
   private
 
