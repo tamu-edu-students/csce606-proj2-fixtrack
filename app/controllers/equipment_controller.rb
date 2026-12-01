@@ -24,6 +24,9 @@ class EquipmentController < ApplicationController
                                .where(equipment_id: @equipment.id)
                                .order(created_at: :desc, id: :desc)
                                .to_a
+    @open_tickets = tickets.select do |ticket|
+      MaintenanceTicket::OUTSTANDING_STATUSES.include?(ticket.status)
+    end
     @previous_maintenance_tickets = tickets.select { |ticket| ticket.status == "closed" }
     @non_closed_maintenance_tickets = tickets.reject { |ticket| ticket.status == "closed" }
   end

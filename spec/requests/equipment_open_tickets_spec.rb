@@ -36,12 +36,14 @@ RSpec.describe "Equipment open tickets", type: :request do
     sign_in user
 
     get equipment_path(equipment)
+    open_tickets = Nokogiri::HTML(response.body).at_css("#open-tickets-heading").parent
 
-    expect(response.body).to include(
+    expect(open_tickets.text).to include(
       "Problem submitted", "Problem assigned", "Problem in_progress",
       "Problem ready_for_verification", "In progress", "Ready for verification"
     )
-    expect(response.body).not_to include("Rejected report", "Completed repair", "Unrelated printer problem")
+    expect(open_tickets.text).not_to include("Rejected report", "Completed repair")
+    expect(response.body).not_to include("Unrelated printer problem")
   end
 
   it "shows a clear empty state with a reporting link" do

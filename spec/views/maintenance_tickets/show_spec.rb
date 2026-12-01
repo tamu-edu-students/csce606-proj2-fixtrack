@@ -58,9 +58,11 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       expect(html.at_css(".ticket-details__header > .ticket-details__priority")["aria-label"])
         .to eq("Priority: High")
       expect(html.at_css(".ticket-details__priority").text.strip).to eq("High")
-      expect(html.css("time[data-local-time='long']").map { |time| time["datetime"] }).to eq(
-        [ ticket.created_at.iso8601 ]
-      )
+      created_at = html.at_css(".ticket-details__metadata-row time")
+      expect(created_at["datetime"]).to eq(ticket.created_at.iso8601)
+      expect(created_at["data-local-time"]).to be_nil
+      expect(created_at.text.strip)
+        .to eq(ticket.created_at.in_time_zone("Central Time (US & Canada)").to_fs(:long))
       expect(html.css(".ticket-details__metadata-row").map do |row|
         row.css("dt").map(&:text)
       end).to eq(
@@ -154,7 +156,7 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       )
       expect(rows.first.at_css("details p").text).to eq("Replaced the motor.")
       expect(rows.first.at_css("time")["datetime"]).to eq(oldest_repair_record.created_at.iso8601)
-      expect(rows.first.at_css("time")["data-local-time"]).to eq("short")
+      expect(rows.first.at_css("time")["data-local-time"]).to be_nil
       expect(rows.first.text).to include(
         oldest_repair_record.created_at.strftime("%m/%d/%y %I:%M %p")
       )

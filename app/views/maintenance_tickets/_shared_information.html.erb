@@ -31,7 +31,7 @@
       <div class="ticket-details__metadata-item">
         <dt>Created:</dt>
         <dd>
-          <time datetime="<%= ticket.created_at&.iso8601 %>" data-local-time="long">
+          <time datetime="<%= ticket.created_at&.iso8601 %>">
             <%= ticket.created_at&.to_fs(:long) %>
           </time>
         </dd>

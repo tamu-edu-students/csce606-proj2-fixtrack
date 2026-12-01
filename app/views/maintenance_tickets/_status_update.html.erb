@@ -46,7 +46,7 @@
 
   <p class="ticket-status-update__last-updated">
     Last updated:
-    <time datetime="<%= ticket.updated_at&.iso8601 %>" data-local-time="short">
+    <time datetime="<%= ticket.updated_at&.iso8601 %>">
       <%= ticket.updated_at&.strftime("%m/%d/%y %I:%M %p") %>
     </time>
   </p>

@@ -4,6 +4,7 @@ class MaintenanceTicket < ApplicationRecord
   ].freeze
   TERMINAL_STATUSES = %w[rejected closed].freeze
   OUTSTANDING_STATUSES = (STATUSES - TERMINAL_STATUSES).freeze
+  TECHNICIAN_EDITABLE_STATUSES = %w[assigned in_progress].freeze
 
   scope :outstanding, -> { where(status: OUTSTANDING_STATUSES) }
   STATUS_OPTIONS_BY_ROLE = {
