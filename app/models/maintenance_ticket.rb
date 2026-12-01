@@ -2,6 +2,10 @@ class MaintenanceTicket < ApplicationRecord
   STATUSES = %w[
     submitted rejected assigned in_progress ready_for_verification closed
   ].freeze
+  TERMINAL_STATUSES = %w[rejected closed].freeze
+  OUTSTANDING_STATUSES = (STATUSES - TERMINAL_STATUSES).freeze
+
+  scope :outstanding, -> { where(status: OUTSTANDING_STATUSES) }
   STATUS_OPTIONS_BY_ROLE = {
     "manager" => %w[submitted rejected assigned],
     "technician" => %w[assigned in_progress ready_for_verification]
