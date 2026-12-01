@@ -1,4 +1,6 @@
 class Equipment < ApplicationRecord
+  has_many :maintenance_tickets, inverse_of: :equipment
+
   STATUSES = [ "Available", "Under Maintenance", "Out of Service" ].freeze
 
   normalizes :name, :asset_identifier, :location, with: ->(value) { value.strip }
@@ -14,6 +16,4 @@ class Equipment < ApplicationRecord
     pattern = "%#{sanitize_sql_like(term.downcase)}%"
     where("LOWER(name) LIKE :pattern ESCAPE '\\' OR LOWER(asset_identifier) LIKE :pattern ESCAPE '\\'", pattern: pattern)
   end
-
-  # Ticket ownership and history restrictions will be added with the ticket model.
 end
