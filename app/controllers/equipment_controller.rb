@@ -14,11 +14,13 @@ class EquipmentController < ApplicationController
 
   def index
     authorize Equipment
-    @equipment = Equipment.order(:name, :id)
+    @query = params[:q].to_s.strip
+    @equipment = Equipment.search(@query).order(:name, :id)
   end
 
   def show
     authorize @equipment
+    @open_tickets = @equipment.maintenance_tickets.outstanding.order(created_at: :desc, id: :desc)
   end
 
   def new
