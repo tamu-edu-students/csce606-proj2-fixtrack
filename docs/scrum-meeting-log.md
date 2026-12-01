@@ -12,6 +12,7 @@ Add one row after each meeting.
 | 2026-11-05 | Check-in | James, Hashim, Jorge, Pelumi, Jianqiu | Gildas | Discuss open tickets, plan for everyone to have their specific pages completed in Figma by 2026-11-09 |
 | 2026-11-09 | Check-in | James, Hashim, Jorge, Pelumi, Jianqiu, Gildas | None | Discuss completed figma pages and completed ticket |
 | 2026-11-16 | Retrospective | James, Hashim, Jorge, Pelumi, Jianqiu, Gildas | None | Discuss sprint 1 retrospective |
+| 2026-11-30 | Check-in | James, Hashim, Jorge, Pelumi, Jianqiu | Gildas | Everyone Review PRs, discuss open items and when we will plan for code complete and meet for presentation and demo | James - Heroku deplyoment and start slides, Everyone - finish code, add styling |
 
 
 ## Meeting types

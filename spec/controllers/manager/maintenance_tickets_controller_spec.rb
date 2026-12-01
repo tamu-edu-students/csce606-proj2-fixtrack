@@ -66,7 +66,7 @@ RSpec.describe "Manager ticket queue controller" do
         status, _headers, body = get_queue
 
         expect(status).to eq(200)
-        expect(body).to include("Manager ticket queue", "No submitted tickets.")
+        expect(body).to include("Manager ticket queue", "No active tickets.")
       end
     end
   end
@@ -167,21 +167,22 @@ RSpec.describe "Manager ticket queue controller" do
   end
 
   it "preserves filter and order selections in pagination links" do
-    allow(query).to receive_messages(status: "closed", sort: "newest", page: 2,
+    allow(query).to receive_messages(status: "ready_for_verification", sort: "newest", page: 2,
       previous_page?: true, next_page?: true)
     html = document
     previous_params = Rack::Utils.parse_query(URI(html.at_css('a[rel="prev"]')["href"]).query)
     next_params = Rack::Utils.parse_query(URI(html.at_css('a[rel="next"]')["href"]).query)
 
-    expect(previous_params).to eq("status" => "closed", "sort" => "newest", "page" => "1")
-    expect(next_params).to eq("status" => "closed", "sort" => "newest", "page" => "3")
+    expect(previous_params).to eq("status" => "ready_for_verification", "sort" => "newest", "page" => "1")
+    expect(next_params).to eq("status" => "ready_for_verification", "sort" => "newest", "page" => "3")
   end
 
   it "hides pagination when there is only one page" do
     expect(document.css('nav[aria-label="Ticket queue pages"]')).to be_empty
   end
 
-  { "submitted" => "No submitted tickets.", "closed" => "No closed tickets.", "all" => "No tickets yet." }.each do |filter, message|
+  { "submitted" => "No active tickets.", "ready_for_verification" => "No tickets ready for verification.",
+    "closed" => "No closed tickets.", "all" => "No tickets yet." }.each do |filter, message|
     it "explains empty results for the #{filter} filter" do
       allow(query).to receive(:status).and_return(filter)
       html = document
