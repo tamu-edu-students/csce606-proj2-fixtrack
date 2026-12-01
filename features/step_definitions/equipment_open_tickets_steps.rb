@@ -1,16 +1,20 @@
 Given("equipment ticket examples exist") do
+  company = Company.find_or_create_by!(name: "Open ticket fixture company")
   reporter = User.find_or_create_by!(email: "ticket-fixture@example.test") do |user|
     user.name = "Ticket reporter"
     user.password = "Equipment-test-123!"
     user.role = "reporter"
+    user.company = company
   end
   other = Equipment.create!(name: "Other instrument", asset_identifier: "OTHER-019", location: "Lab B", status: "Available")
   [
-    [ @equipment, "Display flickers", "open" ],
+    [ @equipment, "Display flickers", "submitted" ],
     [ @equipment, "Probe damaged", "assigned" ],
     [ @equipment, "Calibration underway", "in_progress" ],
-    [ @equipment, "Completed repair", "resolved" ],
-    [ other, "Unrelated equipment problem", "open" ]
+    [ @equipment, "Awaiting verification", "ready_for_verification" ],
+    [ @equipment, "Rejected report", "rejected" ],
+    [ @equipment, "Completed repair", "closed" ],
+    [ other, "Unrelated equipment problem", "submitted" ]
   ].each do |equipment, title, status|
     MaintenanceTicket.create!(equipment: equipment, reporter: reporter, title: title,
       description: "Equipment needs attention", priority: "high", status: status)
@@ -19,13 +23,14 @@ end
 
 Then("I should see the selected equipment's outstanding ticket summaries") do
   within("section[aria-labelledby='open-tickets-heading']") do
-    [ "Display flickers", "Probe damaged", "Calibration underway", "High", "Open", "Assigned", "In progress" ].each do |text|
+    [ "Display flickers", "Probe damaged", "Calibration underway", "Awaiting verification", "High", "Submitted", "Assigned", "In progress", "Ready for verification" ].each do |text|
       expect(page).to have_content(text)
     end
   end
 end
 
-Then("I should not see resolved or unrelated equipment tickets") do
+Then("I should not see rejected, closed, or unrelated equipment tickets") do
+  expect(page).not_to have_content("Rejected report")
   expect(page).not_to have_content("Completed repair")
   expect(page).not_to have_content("Unrelated equipment problem")
 end

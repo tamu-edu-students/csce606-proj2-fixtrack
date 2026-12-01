@@ -1,10 +1,9 @@
 # View open tickets for equipment — #19
 
 After signing in, open an equipment record. Its open-ticket section lists
-problem summaries, priorities, and statuses for that equipment only. With the
-currently merged ticket workflow, `open`, `assigned`, and `in_progress` are
-outstanding; `resolved` is excluded. These definitions must be reconciled when
-the team merges a different status workflow.
+problem summaries, priorities, and statuses for that equipment only. Under
+the current ticket workflow, `submitted`, `assigned`, `in_progress`, and
+`ready_for_verification` are outstanding; `rejected` and `closed` are excluded.
 
 Managers, Technicians, and Reporters can read this section under the existing
 equipment policy. Anonymous visitors are redirected to sign in. No new roles
@@ -28,7 +27,7 @@ bundle exec rspec spec/requests/equipment_open_tickets_spec.rb
 bundle exec cucumber features/equipment_open_tickets.feature --strict
 ```
 
-Request coverage includes all three current roles, active statuses, unrelated
-equipment, resolved tickets, empty states, anonymous access, missing equipment,
-and an urgent report despite existing tickets. Cucumber covers the browser
+Request coverage includes all three current roles, outstanding and terminal
+statuses, unrelated equipment, empty states, anonymous access, missing
+equipment, and an urgent report despite existing tickets. Cucumber covers the browser
 workflow with the rack-test driver (no JavaScript).

@@ -3,10 +3,11 @@ require "rails_helper"
 RSpec.describe "Equipment open tickets", type: :request do
   include Devise::Test::IntegrationHelpers
 
-  let(:user) { User.create!(name: "Reporter", email: "equipment-tickets@example.test", password: "Equipment-test-123!", role: "reporter") }
+  let(:company) { Company.create!(name: "Equipment tickets company") }
+  let(:user) { User.create!(name: "Reporter", email: "equipment-tickets@example.test", password: "Equipment-test-123!", role: "reporter", company: company) }
   let(:equipment) { Equipment.create!(name: "Oscilloscope", asset_identifier: "LAB-019", location: "Lab A", status: "Available") }
 
-  def ticket_for(item, title:, status: "open")
+  def ticket_for(item, title:, status: "submitted")
     MaintenanceTicket.create!(equipment: item, reporter: user, title: title,
       description: "Equipment needs attention", priority: "high", status: status)
   end
@@ -20,21 +21,27 @@ RSpec.describe "Equipment open tickets", type: :request do
       get equipment_path(equipment)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Display flickers", "High", "Open")
+      expect(response.body).to include("Display flickers", "High", "Submitted")
     end
   end
 
-  it "includes every current outstanding status and excludes resolved tickets and other equipment" do
-    %w[open assigned in_progress].each { |status| ticket_for(equipment, title: "Problem #{status}", status: status) }
-    ticket_for(equipment, title: "Completed repair", status: "resolved")
+  it "includes every current outstanding status and excludes rejected, closed, and other equipment tickets" do
+    %w[submitted assigned in_progress ready_for_verification].each do |status|
+      ticket_for(equipment, title: "Problem #{status}", status: status)
+    end
+    ticket_for(equipment, title: "Rejected report", status: "rejected")
+    ticket_for(equipment, title: "Completed repair", status: "closed")
     other = Equipment.create!(name: "Printer", asset_identifier: "OTHER-019", location: "Office", status: "Available")
     ticket_for(other, title: "Unrelated printer problem")
     sign_in user
 
     get equipment_path(equipment)
 
-    expect(response.body).to include("Problem open", "Problem assigned", "Problem in_progress", "In progress")
-    expect(response.body).not_to include("Completed repair", "Unrelated printer problem")
+    expect(response.body).to include(
+      "Problem submitted", "Problem assigned", "Problem in_progress",
+      "Problem ready_for_verification", "In progress", "Ready for verification"
+    )
+    expect(response.body).not_to include("Rejected report", "Completed repair", "Unrelated printer problem")
   end
 
   it "shows a clear empty state with a reporting link" do
