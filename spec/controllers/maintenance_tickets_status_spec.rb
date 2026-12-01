@@ -89,6 +89,12 @@ RSpec.describe MaintenanceTicketsController do
     expect(controller.status_options_for(reporter, ticket)).to eq([ "closed" ])
   end
 
+  it "requires repaired tickets to use the verification workflow instead of offering Closed" do
+    allow(repair_records).to receive(:exists?).and_return(true)
+
+    expect(controller.status_options_for(reporter, ticket)).to be_empty
+  end
+
   it "allows the reporting user to resubmit a rejected ticket" do
     ticket.status = "rejected"
 
@@ -252,6 +258,29 @@ RSpec.describe MaintenanceTicketsController do
       expect(controller).to receive(:redirect_to).with(
         "/issues/12",
         flash: { status_update: "Moved status from Assigned to Closed" }
+      )
+
+      update_status_as(reporter, "closed", confirm_closure: "1")
+    end
+
+    it "allows a reporter to close a rejected ticket directly without verification" do
+      ticket.status = "rejected"
+      expect(ticket).to receive(:update).with(status: "closed").and_return(true)
+      expect(controller).to receive(:redirect_to).with(
+        "/issues/12",
+        flash: { status_update: "Moved status from Rejected to Closed" }
+      )
+
+      update_status_as(reporter, "closed", confirm_closure: "1")
+    end
+
+    it "requires repaired tickets to be closed through verification" do
+      allow(repair_records).to receive(:exists?).and_return(true)
+      expect(ticket).not_to receive(:update)
+      expect(controller).to receive(:redirect_to).with(
+        "/issues/12",
+        alert: "Use Verify to close a repaired ticket.",
+        status: :see_other
       )
 
       update_status_as(reporter, "closed", confirm_closure: "1")

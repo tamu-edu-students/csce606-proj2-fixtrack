@@ -70,7 +70,7 @@ class MaintenanceTicket < ApplicationRecord
        !statuses.include?("submitted")
       statuses += [ "submitted" ]
     end
-    statuses += [ "closed" ] if ticket.reporter_id == user.id
+    statuses += [ "closed" ] if ticket.reporter_id == user.id && !has_repair_records
     statuses
   end
 

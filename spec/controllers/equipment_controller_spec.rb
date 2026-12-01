@@ -45,23 +45,27 @@ RSpec.describe EquipmentController, type: :controller do
     expect(response.body).to include("No equipment has been registered.")
   end
 
-  it "shows recent closed and non-closed tickets with limited repair titles" do
+  it "shows open tickets in a table and closed and rejected ticket histories" do
+    company = Company.create!(name: "Equipment history company")
     reporter = User.create!(
       name: "Reporter",
       email: "equipment-history-reporter@example.com",
       password: "password123",
-      role: "reporter"
+      role: "reporter",
+      company: company
     )
     technician = User.create!(
       name: "Technician",
       email: "equipment-history-technician@example.com",
       password: "password123",
-      role: "technician"
+      role: "technician",
+      company: company
     )
 
     ticket_groups = [
       [ "closed", Array.new(6, "closed") ],
-      [ "open", %w[submitted rejected assigned in_progress ready_for_verification submitted] ]
+      [ "open", %w[submitted assigned in_progress ready_for_verification submitted ready_for_verification] ],
+      [ "rejected", [ "rejected" ] ]
     ]
     ticket_groups.each do |group, statuses|
       statuses.each_with_index do |status, index|
@@ -97,16 +101,22 @@ RSpec.describe EquipmentController, type: :controller do
     html = Nokogiri::HTML(response.body)
     open_tickets = html.at_css("#open-maintenance-tickets")
     closed_tickets = html.at_css("#closed-maintenance-tickets")
+    rejected_tickets = html.at_css("#rejected-maintenance-tickets")
 
     expect(html.css(".equipment-ticket-history h2").map(&:text))
-      .to eq([ "Open Maintenance Tickets", "Closed Maintenance Tickets" ])
-    expect(open_tickets.xpath("./li").length).to eq(6)
-    expect(open_tickets.xpath("./li[@hidden]").length).to eq(1)
-    expect(open_tickets.css(".equipment-ticket-history__status").map(&:text))
-      .to include("In Progress - Technician", "Assigned - Technician")
+      .to eq([
+        "Closed Maintenance Tickets",
+        "Rejected Maintenance Tickets"
+      ])
+    expect(open_tickets.at_css("h2").text).to eq("Open tickets for this equipment")
+    expect(open_tickets.css("tbody tr").length).to eq(6)
+    expect(open_tickets.text).to include("In progress", "Assigned")
+    expect(open_tickets.text).not_to include("Rejected ticket 0", "Closed ticket")
     expect(closed_tickets.at_css("li:first-child a").text).to include("Closed ticket 5")
     expect(closed_tickets.xpath("./li").length).to eq(6)
     expect(closed_tickets.xpath("./li[@hidden]").length).to eq(1)
+    expect(rejected_tickets.xpath("./li").length).to eq(1)
+    expect(rejected_tickets.text).to include("Rejected ticket 0")
     closed_ticket = MaintenanceTicket.find_by!(title: "Closed ticket 5")
     expect(closed_tickets.at_css("li:first-child .equipment-ticket-history__status").text)
       .to eq("Closed - #{closed_ticket.updated_at.strftime('%m/%d/%y')}")
@@ -128,8 +138,6 @@ RSpec.describe EquipmentController, type: :controller do
       .to eq("Repairs: #{long_title_summary}")
     expect(long_title_ticket.at_css(".equipment-ticket-history__repair-overflow").text)
       .to include("Additional repair records not shown: 2")
-    expect(open_tickets.text).to include("No repair records.")
-    expect(open_tickets.parent.at_css("[data-equipment-ticket-list-toggle]")).to be_present
     expect(closed_tickets.parent.at_css("[data-equipment-ticket-list-toggle]")).to be_present
   end
 

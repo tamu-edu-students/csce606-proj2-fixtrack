@@ -342,6 +342,16 @@
   margin: 0;
 }
 
+.equipment-open-tickets table,
+.equipment-open-tickets caption {
+  text-align: left;
+}
+
+.equipment-open-tickets th,
+.equipment-open-tickets td {
+  text-align: left;
+}
+
 .ticket-repair-history__table {
   width: 100%;
   border-collapse: collapse;

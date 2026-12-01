@@ -29,6 +29,7 @@
                       maintenance_ticket_path(ticket),
                       class: "equipment-ticket-history__ticket-link" %>
           <span class="equipment-ticket-history__status"><%= status_label %></span>
+          <span class="equipment-ticket-history__priority">Priority: <%= ticket.priority.humanize %></span>
           <% if repair_records.any? %>
             <p class="equipment-ticket-history__repair-summary">
               <strong>Repairs:</strong> <%= visible_repair_summaries.join(", ") %>
@@ -55,6 +56,6 @@
       </button>
     <% end %>
   <% else %>
-    <p>No tickets in this category.</p>
+    <p><%= local_assigns.fetch(:empty_message, "No tickets in this category.") %></p>
   <% end %>
 </section>

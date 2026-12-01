@@ -21,7 +21,8 @@ RSpec.describe "Equipment open tickets", type: :request do
       get equipment_path(equipment)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Display flickers", "High", "Submitted")
+      open_tickets = Nokogiri::HTML(response.body).at_css("#open-maintenance-tickets")
+      expect(open_tickets.text).to include("Display flickers", "High", "Submitted")
     end
   end
 
@@ -36,13 +37,16 @@ RSpec.describe "Equipment open tickets", type: :request do
     sign_in user
 
     get equipment_path(equipment)
-    open_tickets = Nokogiri::HTML(response.body).at_css("#open-tickets-heading").parent
+    html = Nokogiri::HTML(response.body)
+    open_tickets = html.at_css("#open-maintenance-tickets")
 
     expect(open_tickets.text).to include(
       "Problem submitted", "Problem assigned", "Problem in_progress",
       "Problem ready_for_verification", "In progress", "Ready for verification"
     )
     expect(open_tickets.text).not_to include("Rejected report", "Completed repair")
+    expect(html.at_css("#rejected-maintenance-tickets").text).to include("Rejected report")
+    expect(html.at_css("#closed-maintenance-tickets").text).to include("Completed repair")
     expect(response.body).not_to include("Unrelated printer problem")
   end
 

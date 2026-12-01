@@ -28,16 +28,22 @@
   </dd>
 </dl>
 
-<section aria-labelledby="open-tickets-heading">
+<section id="open-maintenance-tickets"
+         class="equipment-open-tickets"
+         aria-labelledby="open-tickets-heading">
   <h2 id="open-tickets-heading">Open tickets for this equipment</h2>
-  <% if @open_tickets.any? %>
+  <% if @open_maintenance_tickets.any? %>
     <table>
       <caption>Existing problems for <%= @equipment.name %></caption>
       <thead>
-        <tr><th scope="col">Problem summary</th><th scope="col">Priority</th><th scope="col">Status</th></tr>
+        <tr>
+          <th scope="col">Problem summary</th>
+          <th scope="col">Priority</th>
+          <th scope="col">Status</th>
+        </tr>
       </thead>
       <tbody>
-        <% @open_tickets.each do |ticket| %>
+        <% @open_maintenance_tickets.each do |ticket| %>
           <tr>
             <td><%= ticket.title %></td>
             <td><%= ticket.priority.humanize %></td>
@@ -54,14 +60,14 @@
 </section>
 
 <%= render "maintenance_ticket_history",
-           title: "Open Maintenance Tickets",
-           tickets: @non_closed_maintenance_tickets,
-           list_id: "open-maintenance-tickets" %>
-
-<%= render "maintenance_ticket_history",
            title: "Closed Maintenance Tickets",
            tickets: @previous_maintenance_tickets,
            list_id: "closed-maintenance-tickets" %>
+
+<%= render "maintenance_ticket_history",
+           title: "Rejected Maintenance Tickets",
+           tickets: @rejected_maintenance_tickets,
+           list_id: "rejected-maintenance-tickets" %>
 
 <p><%= link_to "All equipment", equipment_index_path %></p>
 <p><%= link_to "Preventive maintenance", equipment_preventive_maintenance_schedules_path(@equipment) %></p>

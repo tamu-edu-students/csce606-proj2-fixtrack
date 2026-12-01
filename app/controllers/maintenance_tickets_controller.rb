@@ -31,7 +31,7 @@ class MaintenanceTicketsController < ApplicationController
   end
 
   def show
-    @maintenance_ticket = MaintenanceTicket.find(params[:id])
+    @maintenance_ticket = show_scope.find(params[:id])
     normalize_status_for_repair_records(@maintenance_ticket)
     prepare_ticket_details
   end
@@ -77,9 +77,9 @@ class MaintenanceTicketsController < ApplicationController
   def update_status
     ticket = MaintenanceTicket.find(params[:id])
     requested_status = params[:status]
-    # Closing a ticket requires the dedicated verification workflow
+    # Closing a repaired ticket requires the dedicated verification workflow
     # so that the action is authorized and recorded in the audit history.
-    if requested_status == "closed"
+    if requested_status == "closed" && ticket.repair_records.exists?
       redirect_to maintenance_ticket_path(ticket),
               alert: "Use Verify to close a repaired ticket.",
               status: :see_other
@@ -131,6 +131,7 @@ class MaintenanceTicketsController < ApplicationController
     @repair_records_order = params[:repair_records_order] == "desc" ? "desc" : "asc"
     if @maintenance_ticket.status == "closed"
       @ticket_action_partials = []
+      @ticket_action_partials << "technician_assignment" if policy(@maintenance_ticket).update_assignment?
       return
     end
 
