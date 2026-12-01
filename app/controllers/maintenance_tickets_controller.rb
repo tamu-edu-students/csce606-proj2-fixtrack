@@ -160,14 +160,20 @@ class MaintenanceTicketsController < ApplicationController
     ticket.update!(status: "in_progress")
   end
 
+
   def ticket_scope
-    return MaintenanceTicket.all unless current_user&.technician?
+    return MaintenanceTicket.where(reporter: current_user) if current_user.reporter?
+
+    return MaintenanceTicket.all unless current_user.technician?
 
     technician_ticket_scope
   end
 
+
   def show_scope
-    return MaintenanceTicket.all unless current_user&.technician?
+    return MaintenanceTicket.where(reporter: current_user) if current_user.reporter?
+
+    return MaintenanceTicket.all unless current_user.technician?
 
     # Authorship grants history access without adding the ticket to the work queue.
     authored_ticket_ids = RepairRecord.where(technician: current_user).select(:maintenance_ticket_id)
@@ -175,6 +181,7 @@ class MaintenanceTicketsController < ApplicationController
       .or(MaintenanceTicket.where(reporter: current_user))
       .or(MaintenanceTicket.where(id: authored_ticket_ids))
   end
+
 
   def technician_ticket_scope
     MaintenanceTicket.where(
