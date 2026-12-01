@@ -4,7 +4,7 @@
 # This class does not perform authentication or authorization.
 class TicketQueue
   PAGE_SIZE = 25
-  STATUS_OPTIONS = %w[submitted closed all].freeze
+  STATUS_OPTIONS = %w[submitted ready_for_verification closed all].freeze
   SORT_OPTIONS = %w[priority newest oldest].freeze
   SUBMITTED_STATUSES = %w[submitted assigned in_progress].freeze
   # Bound pagination to a practical number of pages.
@@ -44,6 +44,7 @@ class TicketQueue
   def filtered_scope
     case status
     when "submitted" then @scope.where(status: SUBMITTED_STATUSES)
+    when "ready_for_verification" then @scope.where(status: "ready_for_verification")
     when "closed" then @scope.where(status: "closed")
     else @scope
     end

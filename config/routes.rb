@@ -32,11 +32,12 @@ Rails.application.routes.draw do
     patch :reopen, on: :member,
                    to: "ticket_reviews#reopen"
 
+    patch :assignment, on: :member,
+                       to: "maintenance_tickets#update_assignment"
+
     resources :repair_records,
               only: %i[create edit update destroy]
   end
-
-
   # Manager-specific functionality
   namespace :manager do
     resources :maintenance_tickets, only: :index
