@@ -67,6 +67,7 @@ RSpec.describe TicketQueue do
       create_ticket(status: status, reporter_id: index + 1)
     end
     create_ticket(status: "closed")
+    create_ticket(status: "ready_for_verification")
 
     expect(queue.tickets).to eq(active)
     expect(queue.status).to eq("submitted")
@@ -79,6 +80,23 @@ RSpec.describe TicketQueue do
     closed = create_ticket(status: "closed")
 
     expect(queue(status: "closed").tickets).to eq([ closed ])
+  end
+
+  it "filters verification tickets within the caller's scope before sorting and paginating" do
+    %w[submitted rejected assigned in_progress closed].each { |status| create_ticket(status: status) }
+    create_ticket(status: "ready_for_verification", reporter_id: 2)
+    verification = Array.new(26) do |index|
+      create_ticket(status: "ready_for_verification", created_at: now + index)
+    end
+    scope = model.where(reporter_id: 1)
+    first_page = described_class.new(scope: scope, status: "ready_for_verification", sort: "newest")
+    second_page = described_class.new(scope: scope, status: "ready_for_verification", sort: "newest", page: "2")
+
+    expect(first_page.status).to eq("ready_for_verification")
+    expect(first_page.tickets).to eq(verification.reverse.first(25))
+    expect(first_page.next_page?).to be true
+    expect(second_page.tickets).to eq([ verification.first ])
+    expect(second_page.next_page?).to be false
   end
 
   it "includes every status for the all filter" do
