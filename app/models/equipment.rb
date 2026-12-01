@@ -1,5 +1,6 @@
 class Equipment < ApplicationRecord
   has_many :maintenance_tickets, inverse_of: :equipment
+  has_many :preventive_maintenance_schedules, inverse_of: :equipment, dependent: :restrict_with_error
 
   STATUSES = [ "Available", "Under Maintenance", "Out of Service" ].freeze
 

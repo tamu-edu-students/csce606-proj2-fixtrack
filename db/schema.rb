@@ -46,6 +46,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_150000) do
     t.index ["status"], name: "index_maintenance_tickets_on_status"
   end
 
+  create_table "preventive_maintenance_schedules", force: :cascade do |t|
+    t.integer "equipment_id", null: false
+    t.string "task", null: false
+    t.date "due_date", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["equipment_id", "due_date"], name: "idx_on_equipment_id_due_date_0ca8567ae5"
+  end
+
   create_table "repair_records", force: :cascade do |t|
     t.integer "maintenance_ticket_id", null: false
     t.integer "technician_id", null: false
@@ -90,6 +99,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_150000) do
   add_foreign_key "maintenance_tickets", "equipment"
   add_foreign_key "maintenance_tickets", "users", column: "assigned_technician_id"
   add_foreign_key "maintenance_tickets", "users", column: "reporter_id"
+  add_foreign_key "preventive_maintenance_schedules", "equipment"
   add_foreign_key "repair_records", "maintenance_tickets"
   add_foreign_key "repair_records", "users", column: "technician_id"
   add_foreign_key "ticket_review_events", "maintenance_tickets"
