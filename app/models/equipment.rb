@@ -9,5 +9,11 @@ class Equipment < ApplicationRecord
   validates :asset_identifier, uniqueness: true
   validates :status, inclusion: { in: STATUSES }
 
-  # Ticket ownership and history restrictions will be added with the ticket model.
+  def self.search(query)
+    term = query.to_s.strip
+    return all if term.empty?
+
+    pattern = "%#{sanitize_sql_like(term.downcase)}%"
+    where("LOWER(name) LIKE :pattern ESCAPE '\\' OR LOWER(asset_identifier) LIKE :pattern ESCAPE '\\'", pattern: pattern)
+  end
 end
