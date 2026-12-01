@@ -50,6 +50,36 @@ RSpec.describe "Equipment open tickets", type: :request do
     expect(response.body).not_to include("Unrelated printer problem")
   end
 
+  it "links reporters to history tickets reported by other users" do
+    other_reporter = User.create!(
+      name: "Other Reporter",
+      email: "other-equipment-reporter@example.test",
+      password: "Equipment-test-123!",
+      role: "reporter",
+      company: company
+    )
+    ticket = MaintenanceTicket.create!(
+      equipment: equipment,
+      reporter: other_reporter,
+      title: "Another reporter's closed ticket",
+      description: "Equipment needs attention",
+      priority: "high",
+      status: "closed"
+    )
+    sign_in user
+
+    get equipment_path(equipment)
+
+    history = Nokogiri::HTML(response.body).at_css("#closed-maintenance-tickets")
+    expect(history.text).to include("Another reporter's closed ticket")
+    expect(history.css("a").map { |link| link["href"] }).to include(maintenance_ticket_path(ticket))
+
+    get maintenance_ticket_path(ticket)
+
+    expect(response).to have_http_status(:ok)
+    expect(Nokogiri::HTML(response.body).text).to include("Another reporter's closed ticket")
+  end
+
   it "shows a clear empty state with a reporting link" do
     sign_in user
     get equipment_path(equipment)

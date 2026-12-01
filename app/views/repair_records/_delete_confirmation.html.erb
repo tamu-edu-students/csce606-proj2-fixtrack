@@ -1,0 +1,21 @@
+<% cancel_path = local_assigns.fetch(:cancel_path, maintenance_ticket_path(ticket)) %>
+
+<details class="ticket-repair-history__delete-confirmation">
+  <summary class="ticket-repair-history__action ticket-repair-history__delete"
+           aria-label="Delete <%= repair_record.title %>">
+    Delete
+  </summary>
+  <p>Delete this repair record?</p>
+  <div class="ticket-repair-history__action-links">
+    <%= form_with url: maintenance_ticket_repair_record_path(ticket, repair_record),
+                  method: :delete,
+                  local: true,
+                  class: "ticket-repair-history__delete-form" do %>
+      <%= button_tag "Confirm",
+                     type: "submit",
+                     class: "ticket-repair-history__action ticket-repair-history__delete",
+                     aria: { label: "Confirm deletion of #{repair_record.title}" } %>
+    <% end %>
+    <%= link_to "Cancel", cancel_path, class: "ticket-repair-history__action" %>
+  </div>
+</details>

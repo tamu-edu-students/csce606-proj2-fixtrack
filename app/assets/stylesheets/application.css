@@ -216,24 +216,6 @@
   margin: 0.35rem 0 0;
 }
 
-.equipment-ticket-history__toggle {
-  margin-top: 0.75rem;
-  padding: 0.4rem 0.65rem;
-  border: 1px solid #0759a5;
-  border-radius: 0.25rem;
-  background: #fff;
-  color: #0759a5;
-  cursor: pointer;
-}
-
-.equipment-ticket-history__toggle:hover {
-  background: #f0f7ff;
-}
-
-.equipment-ticket-history [hidden] {
-  display: none;
-}
-
 .ticket-details__issue {
   margin-top: 1rem;
   padding: 1rem 0;
@@ -399,18 +381,6 @@
   overflow-wrap: anywhere;
 }
 
-.ticket-repair-history__table tbody tr[aria-current="true"] {
-  background: #eef6ff;
-}
-
-.ticket-repair-history__editing-indicator {
-  display: inline-block;
-  margin: 0.25rem 0 0 0.5rem;
-  color: #0759a5;
-  font-size: 0.875em;
-  font-weight: 600;
-}
-
 .ticket-repair-history__summary:hover {
   color: #003e75;
 }
@@ -448,16 +418,32 @@
   background: #f0f7ff;
 }
 
-.ticket-repair-history__action-links,
-.ticket-repair-history__delete-confirmation {
+.ticket-repair-history__action-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
 }
 
+.ticket-repair-history__actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.ticket-repair-history__delete-confirmation p {
+  margin: 0.35rem 0;
+}
+
 .ticket-repair-history__delete-form {
   margin: 0;
+}
+
+.ticket-repair-history__delete-form button {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .ticket-repair-history [hidden] {
@@ -490,14 +476,15 @@
   color: #741414;
 }
 
-.ticket-repair-panel [hidden] {
-  display: none;
+.ticket-repair-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.ticket-repair-history__cancel {
-  margin-top: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  cursor: pointer;
+.ticket-repair-form__actions form {
+  margin: 0;
 }
 
 @media (max-width: 48rem) {

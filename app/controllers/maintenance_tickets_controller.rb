@@ -31,9 +31,10 @@ class MaintenanceTicketsController < ApplicationController
   end
 
   def show
-    @maintenance_ticket = show_scope.find(params[:id])
+    @maintenance_ticket = MaintenanceTicket.find(params[:id])
     normalize_status_for_repair_records(@maintenance_ticket)
     prepare_ticket_details
+    prepare_repair_record_editor
   end
 
   def update_priority
@@ -129,6 +130,8 @@ class MaintenanceTicketsController < ApplicationController
 
   def prepare_ticket_details
     @repair_records_order = params[:repair_records_order] == "desc" ? "desc" : "asc"
+    @show_all_repair_records = params[:show_all_repair_records] == "true"
+    @expand_repair_records = params[:expand_repair_records] == "true"
     if @maintenance_ticket.status == "closed"
       @ticket_action_partials = []
       @ticket_action_partials << "technician_assignment" if policy(@maintenance_ticket).update_assignment?
@@ -173,6 +176,20 @@ class MaintenanceTicketsController < ApplicationController
     ticket.update!(status: "in_progress")
   end
 
+  def prepare_repair_record_editor
+    return unless params[:edit_repair_record_id].present?
+
+    unless current_user.technician? &&
+           @maintenance_ticket.assigned_technician_id == current_user.id &&
+           MaintenanceTicket::TECHNICIAN_EDITABLE_STATUSES.include?(@maintenance_ticket.status)
+      redirect_to maintenance_ticket_path(@maintenance_ticket),
+                  alert: "Only the assigned technician can edit repair records while the ticket is assigned or in progress."
+      return
+    end
+
+    @repair_record = @maintenance_ticket.repair_records.find(params[:edit_repair_record_id])
+  end
+
 
   def ticket_scope
     return MaintenanceTicket.where(reporter: current_user) if current_user.reporter?
@@ -180,19 +197,6 @@ class MaintenanceTicketsController < ApplicationController
     return MaintenanceTicket.all unless current_user.technician?
 
     technician_ticket_scope
-  end
-
-
-  def show_scope
-    return MaintenanceTicket.where(reporter: current_user) if current_user.reporter?
-
-    return MaintenanceTicket.all unless current_user.technician?
-
-    # Authorship grants history access without adding the ticket to the work queue.
-    authored_ticket_ids = RepairRecord.where(technician: current_user).select(:maintenance_ticket_id)
-    technician_ticket_scope
-      .or(MaintenanceTicket.where(reporter: current_user))
-      .or(MaintenanceTicket.where(id: authored_ticket_ids))
   end
 
 

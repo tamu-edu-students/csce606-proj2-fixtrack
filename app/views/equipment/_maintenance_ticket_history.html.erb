@@ -2,7 +2,7 @@
   <h2 id="<%= list_id %>-heading"><%= title %></h2>
   <% if tickets.any? %>
     <ul class="equipment-ticket-history__list" id="<%= list_id %>">
-      <% tickets.each_with_index do |ticket, index| %>
+      <% tickets.each do |ticket| %>
         <% repair_records = ticket.repair_records.to_a.sort_by { |repair| [ repair.created_at, repair.id ] }.reverse %>
         <% visible_repair_summaries = [] %>
         <% repair_summary_characters = "Repairs: ".length %>
@@ -23,8 +23,7 @@
         <% elsif %w[assigned in_progress].include?(ticket.status) && ticket.assigned_technician.present? %>
           <% status_label = "#{status_label} - #{ticket.assigned_technician.name}" %>
         <% end %>
-        <li class="equipment-ticket-history__item" <%= 'hidden' if index >= 5 %>
-            <%= 'data-equipment-ticket-overflow' if index >= 5 %>>
+        <li class="equipment-ticket-history__item">
           <%= link_to "##{ticket.id} / #{ticket.title}",
                       maintenance_ticket_path(ticket),
                       class: "equipment-ticket-history__ticket-link" %>
@@ -46,15 +45,6 @@
         </li>
       <% end %>
     </ul>
-    <% if tickets.length > 5 %>
-      <button type="button"
-              class="equipment-ticket-history__toggle"
-              data-equipment-ticket-list-toggle
-              aria-controls="<%= list_id %>"
-              aria-expanded="false">
-        Show all <%= title.downcase %>
-      </button>
-    <% end %>
   <% else %>
     <p><%= local_assigns.fetch(:empty_message, "No tickets in this category.") %></p>
   <% end %>

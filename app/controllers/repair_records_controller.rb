@@ -50,6 +50,10 @@ class RepairRecordsController < ApplicationController
     return unless prepare_repair_record_modification
 
     @repair_record = @maintenance_ticket.repair_records.find(params[:id])
+    redirect_to maintenance_ticket_path(
+      @maintenance_ticket,
+      edit_repair_record_id: @repair_record.id
+    )
   end
 
   def update
@@ -60,14 +64,12 @@ class RepairRecordsController < ApplicationController
     if @repair_record.update(repair_record_params)
       redirect_to maintenance_ticket_path(@maintenance_ticket),
                   flash: { repair_record_update: "Repair record updated." }
-    elsif params[:panel_edit] == "true"
-      @ticket_action_partials = [ "repair_record_form" ]
-      @new_repair_record = @maintenance_ticket.repair_records.build
-      @repair_records_order = params[:repair_records_order] == "desc" ? "desc" : "asc"
-      @active_repair_panel_id = @repair_record.id
-      render "maintenance_tickets/show", status: :unprocessable_entity
     else
-      render :edit, status: :unprocessable_entity
+      @ticket_action_partials = [ "repair_record_form" ]
+      @repair_records_order = params[:repair_records_order] == "desc" ? "desc" : "asc"
+      @show_all_repair_records = params[:show_all_repair_records] == "true"
+      @expand_repair_records = params[:expand_repair_records] == "true"
+      render "maintenance_tickets/show", status: :unprocessable_entity
     end
   end
 

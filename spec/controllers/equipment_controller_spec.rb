@@ -114,7 +114,7 @@ RSpec.describe EquipmentController, type: :controller do
     expect(open_tickets.text).not_to include("Rejected ticket 0", "Closed ticket")
     expect(closed_tickets.at_css("li:first-child a").text).to include("Closed ticket 5")
     expect(closed_tickets.xpath("./li").length).to eq(6)
-    expect(closed_tickets.xpath("./li[@hidden]").length).to eq(1)
+    expect(closed_tickets.xpath("./li[@hidden]").length).to eq(0)
     expect(rejected_tickets.xpath("./li").length).to eq(1)
     expect(rejected_tickets.text).to include("Rejected ticket 0")
     closed_ticket = MaintenanceTicket.find_by!(title: "Closed ticket 5")
@@ -138,7 +138,7 @@ RSpec.describe EquipmentController, type: :controller do
       .to eq("Repairs: #{long_title_summary}")
     expect(long_title_ticket.at_css(".equipment-ticket-history__repair-overflow").text)
       .to include("Additional repair records not shown: 2")
-    expect(closed_tickets.parent.at_css("[data-equipment-ticket-list-toggle]")).to be_present
+    expect(closed_tickets.parent.at_css("[data-equipment-ticket-list-toggle]")).to be_nil
   end
 
   it "renders creation and edit forms" do

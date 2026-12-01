@@ -235,7 +235,7 @@ RSpec.describe "Ticket priority updates", type: :request do
         expect(html.at_css(".ticket-details__priority").text).to include("Medium")
         expect(html.at_css(".ticket-status-update")).to be_present
         if role == "technician"
-          expect(html.at_css("form[data-repair-add-form]")).to be_present
+          expect(html.at_css(".ticket-repair-panel form[method='post']")).to be_present
         end
       end
 

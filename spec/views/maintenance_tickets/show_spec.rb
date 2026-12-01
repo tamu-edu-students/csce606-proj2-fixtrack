@@ -29,6 +29,16 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       reporter: reporter
     )
   end
+  let(:unrepaired_ticket) do
+    MaintenanceTicket.create!(
+      title: "Pump needs inspection",
+      description: "The pump needs inspection.",
+      priority: "medium",
+      status: "submitted",
+      equipment: equipment,
+      reporter: reporter
+    )
+  end
 
   before do
     view.define_singleton_method(:current_user) { nil }
@@ -148,7 +158,8 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       expect(table.css("th").map { |header| header.text.gsub(/\s+/, " ").strip }).to eq(
         [ "Repair Expand all", "Recorded at ↑" ]
       )
-      expect(table.at_css("[data-repair-records-toggle]")["aria-expanded"]).to eq("false")
+      expect(table.at_css(".ticket-repair-history__toggle")["href"])
+        .to include("expand_repair_records=true")
       expect(table.css("details[open]")).to be_empty
       expect(table.at_css("th[aria-sort='ascending']")).to be_present
       expect(rows.map { |row| row.at_css("details summary").text }).to eq(
@@ -160,7 +171,7 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       expect(rows.first.text).to include(
         oldest_repair_record.created_at.strftime("%m/%d/%y %I:%M %p")
       )
-      expect(table.at_css("th a")["href"]).to include("repair_records_order=desc")
+      expect(table.at_css("th[aria-sort] a")["href"]).to include("repair_records_order=desc")
     end
 
     it "sorts newest first when the recorded-at header is selected" do
@@ -173,10 +184,10 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       expect(table.css("tbody tr details summary").map(&:text)).to eq(
         [ "Follow-up repair", "Initial repair" ]
       )
-      expect(table.at_css("th a")["href"]).to include("repair_records_order=asc")
+      expect(table.at_css("th[aria-sort] a")["href"]).to include("repair_records_order=asc")
     end
 
-    it "shows the five latest records and offers to reveal older records" do
+    it "shows the five latest records and links to show all records" do
       4.times do |index|
         ticket.repair_records.create!(
           technician: technician,
@@ -191,18 +202,41 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       html = Nokogiri::HTML.fragment(rendered)
       table = html.at_css("table.ticket-repair-history__table")
 
-      expect(table.css("tbody tr:not([hidden])").map { |row| row.at_css("summary").text }).to eq(
+      expect(table.css("tbody tr").map { |row| row.at_css("summary").text }).to eq(
         [ "Earlier repair 2", "Earlier repair 3", "Earlier repair 4", "Initial repair", "Follow-up repair" ]
       )
-      expect(table.css("tbody tr[hidden]").map { |row| row.at_css("summary").text })
-        .to eq([ "Earlier repair 1" ])
-      expect(html.at_css("[data-repair-records-show-all]").text.strip)
+      expect(table.css("tbody tr[hidden]")).to be_empty
+      show_all_link = html.at_css(".ticket-repair-history__show-all")
+      expect(show_all_link.text.strip)
         .to eq("Show all repair records")
-      expect(html.at_css("[data-repair-records-show-all]")["aria-controls"])
+      expect(show_all_link["aria-controls"])
         .to eq("ticket-repair-records")
-      expect(html.at_css("[data-repair-records-show-all]")["aria-expanded"])
+      expect(show_all_link["aria-expanded"])
         .to eq("false")
-      expect(table.css("tbody tr[data-repair-record-overflow-row][hidden]").size).to eq(1)
+      expect(show_all_link["href"]).to include("show_all_repair_records=true")
+
+      render partial: "maintenance_tickets/repair_records",
+             locals: { ticket: ticket, order: "asc", show_all_repair_records: true }
+      expanded_html = Nokogiri::HTML.fragment(rendered)
+      expanded_table = expanded_html.at_css("table.ticket-repair-history__table")
+      expect(expanded_table.css("tbody tr").map { |row| row.at_css("summary").text }).to eq(
+        [ "Earlier repair 1", "Earlier repair 2", "Earlier repair 3",
+          "Earlier repair 4", "Initial repair", "Follow-up repair" ]
+      )
+      expect(expanded_html.at_css(".ticket-repair-history__show-all").text.strip)
+        .to eq("Show only the 5 latest repair records")
+    end
+
+    it "expands and collapses all visible repair descriptions through server-rendered links" do
+      render partial: "maintenance_tickets/repair_records",
+             locals: { ticket: ticket, order: "asc", expand_repair_records: true }
+      html = Nokogiri::HTML.fragment(rendered)
+      table = html.at_css("table.ticket-repair-history__table")
+
+      expect(table.css("tbody details[open]").size).to eq(2)
+      collapse_link = html.at_css(".ticket-repair-history__toggle")
+      expect(collapse_link.text.strip).to eq("Collapse all")
+      expect(collapse_link["href"]).not_to include("expand_repair_records=true")
     end
 
     it "shows edit and delete controls only to the assigned technician" do
@@ -214,37 +248,30 @@ RSpec.describe "maintenance_tickets/show", type: :view do
              locals: { ticket: ticket, order: "asc" }
       html = Nokogiri::HTML.fragment(rendered)
 
-      expect(html.css("a.ticket-repair-history__edit").map(&:text)).to eq(%w[Edit Edit])
-      expect(html.css("tr[data-repair-editor]")).to be_empty
-      expect(html.css("[data-repair-delete-start]").map(&:text))
+      edit_links = html.css("a.ticket-repair-history__edit")
+      expect(edit_links.map(&:text)).to eq(%w[Edit Edit])
+      expect(edit_links.map { |link| link["href"] }).to eq([
+        maintenance_ticket_path(
+          ticket,
+          edit_repair_record_id: oldest_repair_record.id,
+          repair_records_order: "asc"
+        ),
+        maintenance_ticket_path(
+          ticket,
+          edit_repair_record_id: newest_repair_record.id,
+          repair_records_order: "asc"
+        )
+      ])
+      expect(html.css(".ticket-repair-history__delete-confirmation summary").map { |summary| summary.text.strip })
         .to eq(%w[Delete Delete])
-      expect(html.css("[data-repair-delete-confirmation][hidden]").size).to eq(2)
-      expect(html.css("[data-repair-delete-confirmation]").map(&:text).join)
+      expect(html.css(".ticket-repair-history__delete-confirmation form").size).to eq(2)
+      expect(html.css(".ticket-repair-history__delete-confirmation form[data-remote]")).to be_empty
+      expect(html.css(".ticket-repair-history__delete-confirmation input[name='_method'][value='delete']").size).to eq(2)
+      expect(html.css(".ticket-repair-history__delete-confirmation button").map(&:text))
+        .to eq(%w[Confirm Confirm])
+      expect(html.css(".ticket-repair-history__delete-confirmation").map(&:text).join)
         .to include("Delete this repair record?", "Confirm", "Cancel")
-      expect(html.css("[data-repair-delete-confirmation] form").size).to eq(2)
-      expect(html.css("[data-repair-editing-indicator][hidden]").size).to eq(2)
-      expect(html.css(".ticket-repair-history__actions button")).to be_empty
-    end
-
-    it "marks the repair row whose details panel is active" do
-      ticket.update!(assigned_technician: technician)
-      signed_in_user = technician
-      view.define_singleton_method(:current_user) { signed_in_user }
-
-      render partial: "maintenance_tickets/repair_records",
-             locals: {
-               ticket: ticket,
-               order: "asc",
-               active_repair_panel_id: oldest_repair_record.id
-             }
-      html = Nokogiri::HTML.fragment(rendered)
-      editing_row = html.at_css("tr[data-repair-record-row='#{oldest_repair_record.id}']")
-      other_row = html.at_css("tr[data-repair-record-row='#{newest_repair_record.id}']")
-
-      expect(editing_row["aria-current"]).to eq("true")
-      expect(editing_row.at_css("[data-repair-editing-indicator]")["hidden"]).to be_nil
-      expect(other_row["aria-current"]).to be_nil
-      expect(other_row.at_css("[data-repair-editing-indicator]")["hidden"]).to eq("")
+      expect(html.css(".ticket-repair-history__delete-confirmation a[href='#']")).to be_empty
     end
 
     it "hides edit and delete controls after the ticket leaves editable statuses" do
@@ -270,44 +297,75 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       assign(:maintenance_ticket, ticket)
       assign(:ticket_action_partials, [])
       assign(:new_repair_record, ticket.repair_records.build)
-      assign(:active_repair_panel_id, nil)
 
       render template: "maintenance_tickets/show"
       html = Nokogiri::HTML.fragment(rendered)
 
-      expect(html.css("form[data-repair-add-form]")).to be_empty
+      expect(html.css(".ticket-repair-panel form")).to be_empty
       expect(html.css(".ticket-repair-history__edit, .ticket-repair-history__delete"))
         .to be_empty
       expect(html.at_css(".ticket-status-update__current-status").text.strip).to eq("Closed")
     end
 
-    it "renders the Add panel and one hidden Repair Details panel per record" do
+    it "renders the add form without hidden edit panels" do
       ticket.update!(assigned_technician: technician)
       signed_in_user = technician
       view.define_singleton_method(:current_user) { signed_in_user }
       assign(:maintenance_ticket, ticket)
       assign(:ticket_action_partials, [ "repair_record_form" ])
       assign(:new_repair_record, ticket.repair_records.build)
-      assign(:active_repair_panel_id, nil)
 
       render template: "maintenance_tickets/show"
       html = Nokogiri::HTML.fragment(rendered)
 
-      expect(html.css('[data-repair-panel="add"][hidden]')).to be_empty
-      expect(html.css('[data-repair-panel="edit"][hidden]').size).to eq(2)
-      expect(html.css("[data-repair-panel-cancel]").size).to eq(2)
-      expect(html.css("form[data-repair-add-form]").size).to eq(1)
+      expect(html.css("[data-repair-panel]")).to be_empty
+      expect(html.css(".ticket-repair-panel form[method='post']").size).to eq(1)
       expect(
-        html.at_css('form[data-repair-add-form] input[name="repair_record[title]"]')["required"]
+        html.at_css('.ticket-repair-panel input[name="repair_record[title]"]')["required"]
       ).to eq("required")
       expect(
-        html.at_css('form[data-repair-add-form] textarea[name="repair_record[description]"]')["required"]
+        html.at_css('.ticket-repair-panel textarea[name="repair_record[description]"]')["required"]
       ).to be_nil
       expect(html.css(".ticket-show-content > .ticket-details.ticket-panel").size).to eq(1)
       expect(html.css(".ticket-show-content > .ticket-repair-history.ticket-panel").size).to eq(1)
       expect(html.css(".ticket-side-panels > .ticket-panel").map do |panel|
         panel["class"].split.last
       end).to eq(%w[ticket-status-update ticket-repair-panel])
+    end
+
+    it "shows the selected repair editor in the add-repair panel with a cancel link" do
+      ticket.update!(assigned_technician: technician)
+      signed_in_user = technician
+      view.define_singleton_method(:current_user) { signed_in_user }
+      assign(:maintenance_ticket, ticket)
+      assign(:ticket_action_partials, [ "repair_record_form" ])
+      assign(:repair_record, oldest_repair_record)
+      assign(:repair_records_order, "desc")
+      assign(:show_all_repair_records, true)
+      assign(:expand_repair_records, true)
+
+      render template: "maintenance_tickets/show"
+      html = Nokogiri::HTML.fragment(rendered)
+      panel = html.at_css(".ticket-repair-panel")
+
+      expect(panel.at_css("h2").text).to eq("Edit a Repair")
+      expect(panel.at_css("form[action='#{maintenance_ticket_repair_record_path(ticket, oldest_repair_record)}']"))
+        .to be_present
+      expect(panel.at_css("form[method='post']")["action"])
+        .to eq(maintenance_ticket_repair_record_path(ticket, oldest_repair_record))
+      actions = panel.at_css(".ticket-repair-form__actions")
+      save_button = actions.at_css("button[type='submit']")
+      expect(save_button.text).to eq("Save changes")
+      expect(save_button["form"]).to eq(panel.at_css("form")["id"])
+      cancel_form = actions.at_css("form")
+      expect(cancel_form["method"]).to eq("get")
+      expect(cancel_form["action"]).to eq(maintenance_ticket_path(
+        ticket,
+        repair_records_order: "desc",
+        show_all_repair_records: "true",
+        expand_repair_records: "true"
+      ))
+      expect(cancel_form.at_css("button").text).to eq("Cancel")
     end
 
     it "marks repair validation errors to dismiss after five seconds" do
@@ -348,15 +406,28 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       signed_in_user = reporter
       view.define_singleton_method(:current_user) { signed_in_user }
 
-      render partial: "maintenance_tickets/status_update", locals: { ticket: ticket }
+      render partial: "maintenance_tickets/status_update", locals: { ticket: unrepaired_ticket }
       panel = Nokogiri::HTML.fragment(rendered).at_css(".ticket-status-update")
       options = panel.css("select option").map { |option| option["value"] }
-      confirmation = panel.at_css("[data-close-confirmation]")
+      confirmation = panel.at_css(".ticket-status-update__closure-confirmation")
+      checkbox = confirmation&.at_css("input[name='confirm_closure']")
 
       expect(options).to include("closed")
-      expect(confirmation["hidden"]).to eq("")
+      expect(confirmation).to be_present
       expect(confirmation.text).to include("Closing this ticket cannot be undone.")
-      expect(confirmation.at_css("input[name='confirm_closure']")).to be_present
+      expect(checkbox).to be_present
+      expect(checkbox["required"]).to be_nil
+    end
+
+    it "does not show closure confirmation when verification is required" do
+      signed_in_user = reporter
+      view.define_singleton_method(:current_user) { signed_in_user }
+
+      render partial: "maintenance_tickets/status_update", locals: { ticket: ticket }
+      panel = Nokogiri::HTML.fragment(rendered).at_css(".ticket-status-update")
+
+      expect(panel.at_css("select")).to be_nil
+      expect(panel.at_css(".ticket-status-update__closure-confirmation")).to be_nil
     end
 
     it "keeps Submitted available to a reporter when it is the current status" do
@@ -444,7 +515,7 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       signed_in_user = reporter
       view.define_singleton_method(:current_user) { signed_in_user }
 
-      render partial: "maintenance_tickets/status_update", locals: { ticket: ticket }
+      render partial: "maintenance_tickets/status_update", locals: { ticket: unrepaired_ticket }
       panel = Nokogiri::HTML.fragment(rendered).at_css(".ticket-status-update")
 
       expect(panel.at_css("select[aria-label='Choose a status']")).to be_present
@@ -461,7 +532,6 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       assign(:maintenance_ticket, ticket)
       assign(:ticket_action_partials, [ "repair_record_form" ])
       assign(:new_repair_record, ticket.repair_records.build)
-      assign(:active_repair_panel_id, nil)
 
       render template: "maintenance_tickets/show"
       message = Nokogiri::HTML.fragment(rendered)
