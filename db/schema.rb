@@ -1,5 +1,16 @@
+# This file is auto-generated from the current state of the database. Instead
+# of editing this file, please use the migrations feature of Active Record to
+# incrementally modify your database, and then regenerate this schema definition.
+#
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
+#
+# It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_16_172500) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_150000) do
   create_table "companies", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", null: false
@@ -35,6 +46,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_172500) do
     t.index ["status"], name: "index_maintenance_tickets_on_status"
   end
 
+  create_table "preventive_maintenance_schedules", force: :cascade do |t|
+    t.integer "equipment_id", null: false
+    t.string "task", null: false
+    t.date "due_date", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["equipment_id", "due_date"], name: "idx_on_equipment_id_due_date_0ca8567ae5"
+  end
+
   create_table "repair_records", force: :cascade do |t|
     t.integer "maintenance_ticket_id", null: false
     t.integer "technician_id", null: false
@@ -44,6 +64,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_172500) do
     t.string "title", null: false
     t.index ["maintenance_ticket_id"], name: "index_repair_records_on_maintenance_ticket_id"
     t.index ["technician_id"], name: "index_repair_records_on_technician_id"
+  end
+
+  create_table "ticket_review_events", force: :cascade do |t|
+    t.integer "maintenance_ticket_id", null: false
+    t.integer "actor_id", null: false
+    t.string "event_type", null: false
+    t.string "previous_status", null: false
+    t.string "new_status", null: false
+    t.text "reason"
+    t.boolean "manager_override", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_id"], name: "index_ticket_review_events_on_actor_id"
+    t.index ["maintenance_ticket_id"], name: "index_ticket_review_events_on_maintenance_ticket_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -65,7 +99,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_172500) do
   add_foreign_key "maintenance_tickets", "equipment"
   add_foreign_key "maintenance_tickets", "users", column: "assigned_technician_id"
   add_foreign_key "maintenance_tickets", "users", column: "reporter_id"
+  add_foreign_key "preventive_maintenance_schedules", "equipment"
   add_foreign_key "repair_records", "maintenance_tickets"
   add_foreign_key "repair_records", "users", column: "technician_id"
+  add_foreign_key "ticket_review_events", "maintenance_tickets"
+  add_foreign_key "ticket_review_events", "users", column: "actor_id"
   add_foreign_key "users", "companies"
 end

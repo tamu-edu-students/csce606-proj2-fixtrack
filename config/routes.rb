@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   # Equipment management
   resources :equipment do
     get :confirm_destroy, on: :member
+    resources :preventive_maintenance_schedules, only: %i[index new create]
   end
 
   # User management (manager functionality)
@@ -25,10 +26,19 @@ Rails.application.routes.draw do
     patch :priority, on: :member,
                      to: "maintenance_tickets#update_priority"
 
+    # Issue #22: Keep verification separate from the existing status workflow.
+    patch :verify, on: :member,
+                   to: "ticket_reviews#verify"
+
+    patch :reopen, on: :member,
+                   to: "ticket_reviews#reopen"
+
+    patch :assignment, on: :member,
+                       to: "maintenance_tickets#update_assignment"
+
     resources :repair_records,
               only: %i[create edit update destroy]
   end
-
   # Manager-specific functionality
   namespace :manager do
     resources :maintenance_tickets, only: :index
