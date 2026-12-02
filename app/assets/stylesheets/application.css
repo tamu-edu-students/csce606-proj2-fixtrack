@@ -474,16 +474,19 @@
 
 .ticket-repair-history__toggle {
   margin-left: 0.5rem;
-  padding: 0.25rem 0.4rem;
-  border: 1px solid #0759a5;
-  border-radius: 0.25rem;
-  background: #fff;
   color: #0759a5;
-  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .ticket-repair-history__toggle:hover {
-  background: #f0f7ff;
+  color: #003e75;
+}
+
+.ticket-repair-history__toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .ticket-repair-history__show-all {
@@ -607,24 +610,28 @@
     order: 1;
   }
 
-  .ticket-status-update {
+  .ticket-equipment-panel {
     order: 2;
   }
 
-  .ticket-repair-history {
+  .ticket-status-update {
     order: 3;
   }
 
-  .ticket-repair-panel {
+  .ticket-repair-history {
     order: 4;
   }
 
-  .ticket-side-panels > :not(.ticket-status-update):not(.ticket-repair-panel) {
+  .ticket-repair-panel {
     order: 5;
   }
 
-  .ticket-show-content > :not(.ticket-details):not(.ticket-repair-history) {
+  .ticket-side-panels > :not(.ticket-status-update):not(.ticket-repair-panel) {
     order: 6;
+  }
+
+  .ticket-show-content > :not(.ticket-details):not(.ticket-equipment-panel):not(.ticket-repair-history) {
+    order: 7;
   }
 
   .ticket-side-panels {
