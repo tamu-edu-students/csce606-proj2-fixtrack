@@ -50,6 +50,68 @@ RSpec.describe "Equipment open tickets", type: :request do
     expect(response.body).not_to include("Unrelated printer problem")
   end
 
+  it "shows repair counts and expands rows and all repairs without JavaScript" do
+    technician = User.create!(
+      name: "Repair Technician",
+      email: "repair-technician-equipment@example.test",
+      password: "Equipment-test-123!",
+      role: "technician",
+      company: company
+    )
+    open_ticket = ticket_for(equipment, title: "Open repair", status: "in_progress")
+    open_ticket.update!(assigned_technician: technician)
+    closed_ticket = ticket_for(equipment, title: "Closed repair", status: "closed")
+    rejected_ticket = ticket_for(equipment, title: "Rejected repair", status: "rejected")
+    [ open_ticket, closed_ticket, rejected_ticket ].each do |ticket|
+      2.times do |index|
+        ticket.repair_records.create!(
+          technician: technician,
+          title: "Repair #{index + 1}",
+          description: "Repair notes."
+        )
+      end
+    end
+    sign_in user
+
+    get equipment_path(equipment)
+
+    expect(response).to have_http_status(:ok)
+    html = Nokogiri::HTML(response.body)
+    open_table = html.at_css("#open-maintenance-ticket-table")
+    closed_table = html.at_css("#closed-maintenance-tickets")
+    rejected_table = html.at_css("#rejected-maintenance-tickets")
+    expect(open_table.at_css("tbody details summary").text).to eq("2 repairs")
+    expect(closed_table.at_css("tbody details summary").text).to eq("2 repairs")
+    expect(rejected_table.at_css("tbody details summary").text).to eq("2 repairs")
+    expect(open_table.at_css("thead").text).to include("Assigned Technician")
+    expect(open_table.at_css("tbody tr td:nth-child(5)").text).to eq(technician.name)
+    expect(closed_table.at_css("thead").text).to include("Assigned Technician")
+    expect(rejected_table.at_css("thead").text).to include("Assigned Technician")
+    expect(html.css("tbody details[open]")).to be_empty
+    expect(html.css(".equipment-ticket-history__repair-toggle").map(&:text))
+      .to eq([ "Expand all repairs", "Expand all repairs", "Expand all repairs" ])
+
+    get equipment_path(equipment, expand_open_repairs: "true")
+    html = Nokogiri::HTML(response.body)
+    expect(html.css("#open-maintenance-ticket-table tbody details[open]").size).to eq(1)
+    expect(html.css("#closed-maintenance-tickets tbody details[open]")).to be_empty
+    expect(html.css("#rejected-maintenance-tickets tbody details[open]")).to be_empty
+    expect(html.at_css("#open-maintenance-tickets .equipment-ticket-history__repair-toggle").text)
+      .to eq("Collapse all repairs")
+
+    get equipment_path(equipment, expand_closed_repairs: "true")
+    html = Nokogiri::HTML(response.body)
+    expect(html.css("#closed-maintenance-tickets tbody details[open]").size).to eq(1)
+    expect(html.css("#open-maintenance-ticket-table tbody details[open]")).to be_empty
+    expect(html.css("#rejected-maintenance-tickets tbody details[open]")).to be_empty
+
+    get equipment_path(equipment, expand_rejected_repairs: "true")
+    html = Nokogiri::HTML(response.body)
+    expect(html.css("#rejected-maintenance-tickets tbody details[open]").size).to eq(1)
+    expect(html.css("#open-maintenance-ticket-table tbody details[open]")).to be_empty
+    expect(html.css("#closed-maintenance-tickets tbody details[open]")).to be_empty
+  end
+
   it "links reporters to history tickets reported by other users" do
     other_reporter = User.create!(
       name: "Other Reporter",

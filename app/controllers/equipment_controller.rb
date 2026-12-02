@@ -20,7 +20,10 @@ class EquipmentController < ApplicationController
 
   def show
     authorize @equipment
-    tickets = MaintenanceTicket.includes(:repair_records, :assigned_technician)
+    @expand_open_repairs = params[:expand_open_repairs] == "true"
+    @expand_closed_repairs = params[:expand_closed_repairs] == "true"
+    @expand_rejected_repairs = params[:expand_rejected_repairs] == "true"
+    tickets = MaintenanceTicket.includes(:assigned_technician, repair_records: :technician)
                                .where(equipment_id: @equipment.id)
                                .order(created_at: :desc, id: :desc)
                                .to_a

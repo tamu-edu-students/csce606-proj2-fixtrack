@@ -1,50 +1,112 @@
 <section class="equipment-ticket-history ticket-panel" aria-labelledby="<%= list_id %>-heading">
   <h2 id="<%= list_id %>-heading"><%= title %></h2>
   <% if tickets.any? %>
-    <ul class="equipment-ticket-history__list" id="<%= list_id %>">
-      <% tickets.each do |ticket| %>
-        <% repair_records = ticket.repair_records.to_a.sort_by { |repair| [ repair.created_at, repair.id ] }.reverse %>
-        <% visible_repair_summaries = [] %>
-        <% repair_summary_characters = "Repairs: ".length %>
-        <% repair_summary_character_limit = 140 %>
-        <% repair_records.each do |repair| %>
-          <% repair_summary = "#{repair.title} (#{repair.created_at.strftime('%m/%d/%y')})" %>
-          <% separator_characters = visible_repair_summaries.any? ? 2 : 0 %>
-          <% break if visible_repair_summaries.any? &&
-                      repair_summary_characters + separator_characters + repair_summary.length >
-                        repair_summary_character_limit %>
-          <% visible_repair_summaries << repair_summary %>
-          <% repair_summary_characters += separator_characters + repair_summary.length %>
-        <% end %>
-        <% hidden_repair_count = repair_records.length - visible_repair_summaries.length %>
-        <% status_label = ticket.status.titleize %>
-        <% if ticket.status == "closed" %>
-          <% status_label = "Closed - #{ticket.updated_at.strftime('%m/%d/%y')}" %>
-        <% elsif %w[assigned in_progress].include?(ticket.status) && ticket.assigned_technician.present? %>
-          <% status_label = "#{status_label} - #{ticket.assigned_technician.name}" %>
-        <% end %>
-        <li class="equipment-ticket-history__item">
-          <%= link_to "##{ticket.id} / #{ticket.title}",
-                      maintenance_ticket_path(ticket),
-                      class: "equipment-ticket-history__ticket-link" %>
-          <span class="equipment-ticket-history__status"><%= status_label %></span>
-          <span class="equipment-ticket-history__priority">Priority: <%= ticket.priority.humanize %></span>
-          <% if repair_records.any? %>
-            <p class="equipment-ticket-history__repair-summary">
-              <strong>Repairs:</strong> <%= visible_repair_summaries.join(", ") %>
-            </p>
-            <% if hidden_repair_count.positive? %>
-              <p class="equipment-ticket-history__repair-overflow">
-                <span aria-hidden="true">↳</span>
-                Additional repair records not shown: <%= hidden_repair_count %>
-              </p>
-            <% end %>
-          <% else %>
-            <p class="equipment-ticket-history__empty-repairs">No repair records.</p>
-          <% end %>
-        </li>
+    <% if local_assigns.fetch(:table_layout, false) %>
+      <% expand_repairs = local_assigns.fetch(:expand_repairs, false) %>
+      <% expand_param = local_assigns.fetch(:expand_param, :expand_closed_repairs).to_sym %>
+      <% date_heading = local_assigns.fetch(:date_heading, "Date Closed") %>
+      <% tickets_have_repairs = tickets.any? { |ticket| ticket.repair_records.any? } %>
+      <% if tickets_have_repairs %>
+        <p class="equipment-ticket-history__repair-controls">
+          <% expansion_query = {
+            expand_open_repairs: ("true" if @expand_open_repairs),
+            expand_closed_repairs: ("true" if @expand_closed_repairs),
+            expand_rejected_repairs: ("true" if @expand_rejected_repairs)
+          } %>
+          <% expansion_query[expand_param] = ("true" unless expand_repairs) %>
+          <%= link_to(expand_repairs ? "Collapse all repairs" : "Expand all repairs",
+                      equipment_path(@equipment, expansion_query),
+                      class: "equipment-ticket-history__repair-toggle",
+                      aria: {
+                        controls: list_id,
+                        expanded: expand_repairs
+                      }) %>
+        </p>
       <% end %>
-    </ul>
+      <table class="equipment-ticket-history__table" id="<%= list_id %>">
+        <thead>
+          <tr>
+            <th scope="col">Ticket</th>
+            <th scope="col">Repairs</th>
+            <th scope="col">Priority</th>
+            <th scope="col"><%= date_heading %></th>
+            <th scope="col">Assigned Technician</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% tickets.each do |ticket| %>
+            <% repair_records = ticket.repair_records.to_a.sort_by { |repair| [ repair.created_at, repair.id ] }.reverse %>
+            <tr>
+              <td>
+                <%= link_to "##{ticket.id} / #{ticket.title}",
+                            maintenance_ticket_path(ticket),
+                            class: "equipment-ticket-history__ticket-link" %>
+              </td>
+              <td>
+                <details id="<%= list_id %>-repairs-<%= ticket.id %>"
+                         class="equipment-ticket-history__repair-details"
+                         <%= "open" if expand_repairs %>>
+                  <summary><%= repair_records.any? ? pluralize(repair_records.length, "repair") : "No repairs" %></summary>
+                  <%= render "equipment/repair_record_summaries", repair_records: repair_records %>
+                </details>
+              </td>
+              <td><%= ticket.priority.humanize %></td>
+              <td>
+                <time datetime="<%= ticket.updated_at.iso8601 %>">
+                  <%= ticket.updated_at.strftime("%m/%d/%y") %>
+                </time>
+              </td>
+              <td><%= ticket.assigned_technician&.name || "Unassigned" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <ul class="equipment-ticket-history__list" id="<%= list_id %>">
+        <% tickets.each do |ticket| %>
+          <% repair_records = ticket.repair_records.to_a.sort_by { |repair| [ repair.created_at, repair.id ] }.reverse %>
+          <% visible_repair_summaries = [] %>
+          <% repair_summary_characters = "Repairs: ".length %>
+          <% repair_summary_character_limit = 140 %>
+          <% repair_records.each do |repair| %>
+            <% repair_summary = "#{repair.title} (#{repair.created_at.strftime('%m/%d/%y')})" %>
+            <% separator_characters = visible_repair_summaries.any? ? 2 : 0 %>
+            <% break if visible_repair_summaries.any? &&
+                        repair_summary_characters + separator_characters + repair_summary.length >
+                          repair_summary_character_limit %>
+            <% visible_repair_summaries << repair_summary %>
+            <% repair_summary_characters += separator_characters + repair_summary.length %>
+          <% end %>
+          <% hidden_repair_count = repair_records.length - visible_repair_summaries.length %>
+          <% status_label = ticket.status.titleize %>
+          <% if ticket.status == "closed" %>
+            <% status_label = "Closed - #{ticket.updated_at.strftime('%m/%d/%y')}" %>
+          <% elsif %w[assigned in_progress].include?(ticket.status) && ticket.assigned_technician.present? %>
+            <% status_label = "#{status_label} - #{ticket.assigned_technician.name}" %>
+          <% end %>
+          <li class="equipment-ticket-history__item">
+            <%= link_to "##{ticket.id} / #{ticket.title}",
+                        maintenance_ticket_path(ticket),
+                        class: "equipment-ticket-history__ticket-link" %>
+            <span class="equipment-ticket-history__status"><%= status_label %></span>
+            <span class="equipment-ticket-history__priority">Priority: <%= ticket.priority.humanize %></span>
+            <% if repair_records.any? %>
+              <p class="equipment-ticket-history__repair-summary">
+                <strong>Repairs:</strong> <%= visible_repair_summaries.join(", ") %>
+              </p>
+              <% if hidden_repair_count.positive? %>
+                <p class="equipment-ticket-history__repair-overflow">
+                  <span aria-hidden="true">↳</span>
+                  Additional repair records not shown: <%= hidden_repair_count %>
+                </p>
+              <% end %>
+            <% else %>
+              <p class="equipment-ticket-history__empty-repairs">No repair records.</p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
   <% else %>
     <p><%= local_assigns.fetch(:empty_message, "No tickets in this category.") %></p>
   <% end %>

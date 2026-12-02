@@ -216,6 +216,61 @@
   margin: 0.35rem 0 0;
 }
 
+.equipment-ticket-history__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.equipment-ticket-history__table th,
+.equipment-ticket-history__table td {
+  padding: 0.5rem 1rem 0.5rem 0;
+  border: 0;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.equipment-ticket-history__repair-controls {
+  margin: 0 0 0.5rem;
+}
+
+.equipment-ticket-history__repair-toggle {
+  display: inline-block;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid #0759a5;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: #0759a5;
+  text-decoration: none;
+}
+
+.equipment-ticket-history__repair-toggle:hover {
+  background: #f0f7ff;
+}
+
+.equipment-ticket-history__repair-toggle:focus-visible,
+.equipment-ticket-history__repair-details summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.equipment-ticket-history__repair-details summary {
+  cursor: pointer;
+  color: #0759a5;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.equipment-ticket-history__repairs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.equipment-ticket-history__repairs li + li {
+  margin-top: 0.25rem;
+}
+
 .ticket-details__issue {
   margin-top: 1rem;
   padding: 1rem 0;

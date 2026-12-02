@@ -79,6 +79,13 @@ RSpec.describe EquipmentController, type: :controller do
           assigned_technician: %w[assigned in_progress].include?(status) ? technician : nil,
           created_at: Time.current + index.seconds
         )
+        if group == "open" && status == "in_progress"
+          ticket.repair_records.create!(
+            technician: technician,
+            title: "Pump inspection",
+            description: "Inspected the pump."
+          )
+        end
         next unless group == "closed" && [ 4, 5 ].include?(index)
 
         4.times do |repair_index|
@@ -105,39 +112,55 @@ RSpec.describe EquipmentController, type: :controller do
 
     expect(html.css(".equipment-ticket-history h2").map(&:text))
       .to eq([
+        "Open Maintenance Tickets",
         "Closed Maintenance Tickets",
         "Rejected Maintenance Tickets"
       ])
-    expect(open_tickets.at_css("h2").text).to eq("Open tickets for this equipment")
+    expect(open_tickets.at_css("h2").text).to eq("Open Maintenance Tickets")
+    expect(open_tickets["class"].split).to include("ticket-panel")
+    expect(open_tickets.css("thead th").map(&:text))
+      .to eq([ "Tickets", "Priority", "Repairs", "Date Reported", "Assigned Technician", "Status" ])
     expect(open_tickets.css("tbody tr").length).to eq(6)
     expect(open_tickets.text).to include("In progress", "Assigned")
+    expect(open_tickets.text).to include(
+      "Pump inspection", technician.name, "Date Reported", "Priority"
+    )
     expect(open_tickets.text).not_to include("Rejected ticket 0", "Closed ticket")
-    expect(closed_tickets.at_css("li:first-child a").text).to include("Closed ticket 5")
-    expect(closed_tickets.xpath("./li").length).to eq(6)
-    expect(closed_tickets.xpath("./li[@hidden]").length).to eq(0)
-    expect(rejected_tickets.xpath("./li").length).to eq(1)
+    expect(closed_tickets.css("thead th").map(&:text))
+      .to eq([ "Ticket", "Repairs", "Priority", "Date Closed", "Assigned Technician" ])
+    expect(rejected_tickets.css("thead th").map(&:text))
+      .to eq([ "Ticket", "Repairs", "Priority", "Date Closed", "Assigned Technician" ])
+    expect(closed_tickets.css("tbody tr").length).to eq(6)
+    expect(closed_tickets.css("tbody tr[hidden]")).to be_empty
+    expect(closed_tickets.at_css("tbody tr:first-child td:first-child a").text)
+      .to include("Closed ticket 5")
+    expect(rejected_tickets.css("tbody tr").length).to eq(1)
     expect(rejected_tickets.text).to include("Rejected ticket 0")
     closed_ticket = MaintenanceTicket.find_by!(title: "Closed ticket 5")
-    expect(closed_tickets.at_css("li:first-child .equipment-ticket-history__status").text)
-      .to eq("Closed - #{closed_ticket.updated_at.strftime('%m/%d/%y')}")
-    short_title_repairs = closed_ticket.repair_records.order(created_at: :desc, id: :desc).to_a
-    short_title_summary = short_title_repairs.map do |repair|
-      "#{repair.title} (#{repair.created_at.strftime('%m/%d/%y')})"
-    end.join(", ")
-    expect(closed_tickets.at_css("li:first-child .equipment-ticket-history__repair-summary").text.squish)
-      .to eq("Repairs: #{short_title_summary}")
-    expect(closed_tickets.at_css("li:first-child .equipment-ticket-history__repair-overflow"))
-      .to be_nil
-    long_title_ticket = closed_tickets.at_css("li:nth-child(2)")
+    closed_row = closed_tickets.css("tbody tr").find do |row|
+      row.at_css("td:first-child a")["href"] == maintenance_ticket_path(closed_ticket)
+    end
+    expect(closed_row.at_css("details summary").text).to eq("4 repairs")
+    expect(closed_row.at_css("details[open]")).to be_nil
+    expect(closed_row.css("td")[2].text.squish).to eq("Medium")
+    expect(closed_row.css("td")[3].text.squish)
+      .to eq(closed_ticket.updated_at.strftime("%m/%d/%y"))
+    expect(closed_row.css("td")[4].text.squish).to eq("Unassigned")
+    expected_repairs = closed_ticket.repair_records.order(created_at: :desc, id: :desc).map do |repair|
+      "#{repair.title} - #{repair.created_at.strftime('%m/%d/%y')} - #{technician.name}"
+    end
+    expect(closed_row.css(".equipment-ticket-history__repairs li").map { |repair| repair.text.squish })
+      .to eq(expected_repairs)
+    long_title_ticket = closed_tickets.at_css("tbody tr:nth-child(2)")
     long_title_repairs = MaintenanceTicket.find_by!(title: "Closed ticket 4")
       .repair_records.order(created_at: :desc, id: :desc).to_a
-    long_title_summary = long_title_repairs.first(2).map do |repair|
-      "#{repair.title} (#{repair.created_at.strftime('%m/%d/%y')})"
-    end.join(", ")
-    expect(long_title_ticket.at_css(".equipment-ticket-history__repair-summary").text.squish)
-      .to eq("Repairs: #{long_title_summary}")
-    expect(long_title_ticket.at_css(".equipment-ticket-history__repair-overflow").text)
-      .to include("Additional repair records not shown: 2")
+    expect(long_title_ticket.css(".equipment-ticket-history__repairs li").length)
+      .to eq(long_title_repairs.length)
+    expect(long_title_ticket.text).to include(long_title_repairs.first.title, technician.name)
+    no_repairs_ticket = closed_tickets.at_css("tbody tr:nth-child(3)")
+    expect(no_repairs_ticket.at_css("details summary").text).to eq("No repairs")
+    expect(no_repairs_ticket.at_css(".equipment-ticket-history__empty-repairs").text)
+      .to eq("No repair records.")
     expect(closed_tickets.parent.at_css("[data-equipment-ticket-list-toggle]")).to be_nil
   end
 

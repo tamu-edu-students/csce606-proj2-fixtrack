@@ -1,0 +1,15 @@
+<% if repair_records.any? %>
+  <ul class="equipment-ticket-history__repairs">
+    <% repair_records.each do |repair| %>
+      <li>
+        <%= repair.title %> -
+        <time datetime="<%= repair.created_at.iso8601 %>">
+          <%= repair.created_at.strftime("%m/%d/%y") %>
+        </time> -
+        <%= repair.technician&.name || "Unknown" %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <span class="equipment-ticket-history__empty-repairs">No repair records.</span>
+<% end %>
