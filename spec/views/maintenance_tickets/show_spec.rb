@@ -402,7 +402,7 @@ RSpec.describe "maintenance_tickets/show", type: :view do
         .to eq("Moved status from Assigned to In progress")
     end
 
-    it "displays an in-page confirmation before closing a ticket" do
+    it "shows the closure confirmation only while confirming a closed status" do
       signed_in_user = reporter
       view.define_singleton_method(:current_user) { signed_in_user }
 
@@ -414,9 +414,18 @@ RSpec.describe "maintenance_tickets/show", type: :view do
 
       expect(options).to include("closed")
       expect(confirmation).to be_present
+      expect(confirmation["hidden"]).to eq("")
       expect(confirmation.text).to include("Closing this ticket cannot be undone.")
       expect(checkbox).to be_present
       expect(checkbox["required"]).to be_nil
+
+      render partial: "maintenance_tickets/status_update",
+             locals: { ticket: unrepaired_ticket, confirm_closure: true }
+      panel = Nokogiri::HTML.fragment(rendered).at_css(".ticket-status-update")
+      confirmation = panel.at_css(".ticket-status-update__closure-confirmation")
+
+      expect(panel.at_css("select option[selected]")["value"]).to eq("closed")
+      expect(confirmation["hidden"]).to be_nil
     end
 
     it "does not show closure confirmation when verification is required" do

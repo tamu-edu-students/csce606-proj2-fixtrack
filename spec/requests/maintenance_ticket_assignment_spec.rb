@@ -84,6 +84,27 @@ RSpec.describe "Ticket technician assignment", type: :request do
       .to eq(maintenance_ticket_path(ticket, repair_records_order: "asc"))
   end
 
+  it "shows a server-rendered closure confirmation after a no-JavaScript closure attempt" do
+    session = signed_in_session(reporter)
+
+    session.get maintenance_ticket_path(ticket)
+    initial_html = Nokogiri::HTML(session.response.body)
+    expect(initial_html.at_css("[data-closure-confirmation]")["hidden"]).to eq("")
+
+    session.patch update_maintenance_ticket_status_path(ticket), params: { status: "closed" }
+
+    expect(session.response).to have_http_status(:found)
+    expect(Rack::Utils.parse_query(URI.parse(session.response.location).query))
+      .to eq("status" => "closed", "confirming_closure" => "true")
+
+    session.get maintenance_ticket_path(ticket, status: "closed", confirming_closure: "true")
+    expect(session.response).to have_http_status(:ok)
+    html = Nokogiri::HTML(session.response.body)
+    expect(html.at_css("select[name='status'] option[selected]")["value"]).to eq("closed")
+    expect(html.at_css("[data-closure-confirmation]")["hidden"]).to be_nil
+    expect(html.at_css("input[name='confirm_closure']")).to be_present
+  end
+
   context "assignment requests" do
     context "as a manager" do
       before { log_in(manager) }

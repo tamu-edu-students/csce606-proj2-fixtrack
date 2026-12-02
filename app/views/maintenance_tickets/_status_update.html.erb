@@ -1,4 +1,5 @@
 <% status_options = MaintenanceTicket.status_options_for(current_user, ticket) %>
+<% confirm_closure = local_assigns.fetch(:confirm_closure, false) %>
 
 <section class="ticket-panel ticket-status-update" aria-labelledby="ticket-status-update-title">
   <h2 id="ticket-status-update-title">Status</h2>
@@ -22,13 +23,15 @@
     <%= form_with url: update_maintenance_ticket_status_path(ticket), method: :patch do %>
       <%= select_tag :status,
                      options_for_select(status_options.map { |status| [status.humanize, status] },
-                                        ticket.status),
+                                        confirm_closure ? "closed" : ticket.status),
                      prompt: "Choose a status",
                      aria: { label: "Choose a status" } %>
       <% if status_options.include?("closed") %>
         <div class="ticket-status-update__closure-confirmation"
              role="group"
-             aria-label="Confirm ticket closure">
+             aria-label="Confirm ticket closure"
+             data-closure-confirmation
+             <%= "hidden" unless confirm_closure %>>
           <p>Closing this ticket cannot be undone.</p>
           <%= check_box_tag :confirm_closure, "1" %>
           <%= label_tag :confirm_closure, "I understand and confirm closing this ticket." %>

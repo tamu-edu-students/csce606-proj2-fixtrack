@@ -34,6 +34,9 @@ class MaintenanceTicketsController < ApplicationController
     @maintenance_ticket = MaintenanceTicket.find(params[:id])
     normalize_status_for_repair_records(@maintenance_ticket)
     prepare_ticket_details
+    @confirm_closure = params[:status] == "closed" &&
+                        params[:confirming_closure] == "true" &&
+                        status_options_for(current_user, @maintenance_ticket).include?("closed")
     prepare_repair_record_editor
   end
 
@@ -100,7 +103,11 @@ class MaintenanceTicketsController < ApplicationController
     end
 
     if requested_status == "closed" && params[:confirm_closure] != "1"
-      redirect_to maintenance_ticket_path(ticket),
+      redirect_to maintenance_ticket_path(
+        ticket,
+        status: "closed",
+        confirming_closure: "true"
+      ),
                   alert: "Closing this ticket cannot be undone. Confirm closure to continue."
       return
     end

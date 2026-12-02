@@ -128,7 +128,10 @@ RSpec.describe MaintenanceTicketsController do
           confirm_closure: closure_confirmation_for_update
         )
       end
-      controller.define_singleton_method(:maintenance_ticket_path) { |record| "/issues/#{record.id}" }
+      controller.define_singleton_method(:maintenance_ticket_path) do |record, **options|
+        query = options.present? ? "?#{options.to_query}" : ""
+        "/issues/#{record.id}#{query}"
+      end
       allow(MaintenanceTicket).to receive(:find).with("12").and_return(ticket)
       allow(controller).to receive(:redirect_to)
     end
@@ -191,7 +194,7 @@ RSpec.describe MaintenanceTicketsController do
       ticket.reporter_id = manager.id
       expect(ticket).not_to receive(:update)
       expect(controller).to receive(:redirect_to).with(
-        "/issues/12",
+        "/issues/12?confirming_closure=true&status=closed",
         alert: "Closing this ticket cannot be undone. Confirm closure to continue."
       )
 
