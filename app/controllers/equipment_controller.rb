@@ -29,6 +29,8 @@ class EquipmentController < ApplicationController
                                .order(created_at: :desc, id: :desc)
                                .to_a
     @previous_maintenance_tickets = tickets.select { |ticket| ticket.status == "closed" }
+                                            .sort_by { |ticket| [ ticket.updated_at, ticket.id ] }
+                                            .reverse
     @rejected_maintenance_tickets = tickets.select { |ticket| ticket.status == "rejected" }
     @open_maintenance_tickets = tickets.select do |ticket|
       MaintenanceTicket::OUTSTANDING_STATUSES.include?(ticket.status)

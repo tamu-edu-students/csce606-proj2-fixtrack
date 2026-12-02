@@ -230,36 +230,34 @@
   overflow-wrap: anywhere;
 }
 
-.equipment-ticket-history__repair-controls {
-  margin: 0 0 0.5rem;
-}
-
 .equipment-ticket-history__repair-toggle {
-  display: inline-block;
-  padding: 0.25rem 0.4rem;
-  border: 1px solid #0759a5;
-  border-radius: 0.25rem;
-  background: #fff;
+  margin-left: 0.35rem;
   color: #0759a5;
-  text-decoration: none;
-}
-
-.equipment-ticket-history__ticket-controls {
-  margin: 0 0 0.5rem;
+  font-weight: normal;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .equipment-ticket-history__ticket-toggle {
-  display: inline-block;
-  padding: 0.25rem 0.4rem;
-  border: 1px solid #0759a5;
-  border-radius: 0.25rem;
-  background: #fff;
+  margin-left: 0.35rem;
   color: #0759a5;
-  text-decoration: none;
+  font-weight: normal;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .equipment-ticket-history__repair-toggle:hover {
-  background: #f0f7ff;
+  color: #003e75;
+}
+
+.equipment-ticket-history__ticket-toggle:hover {
+  color: #003e75;
+}
+
+.equipment-ticket-history__repair-toggle:focus-visible,
+.equipment-ticket-history__ticket-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .equipment-ticket-history__ticket-toggle:hover {

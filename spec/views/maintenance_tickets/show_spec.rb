@@ -236,7 +236,7 @@ RSpec.describe "maintenance_tickets/show", type: :view do
           "Earlier repair 4", "Initial repair", "Follow-up repair" ]
       )
       expect(expanded_html.at_css(".ticket-repair-history__show-all").text.strip)
-        .to eq("Show only the 5 latest repair records")
+        .to eq("Show 5 latest repair records")
     end
 
     it "expands and collapses all visible repair descriptions through server-rendered links" do

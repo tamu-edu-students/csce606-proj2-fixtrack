@@ -33,28 +33,30 @@
          aria-labelledby="open-tickets-heading">
   <h2 id="open-tickets-heading">Open Maintenance Tickets</h2>
   <% if @open_maintenance_tickets.any? %>
-    <% if @open_maintenance_tickets.any? { |ticket| ticket.repair_records.any? } %>
-      <p class="equipment-ticket-history__repair-controls">
-        <%= link_to(@expand_open_repairs ? "Collapse all repairs" : "Expand all repairs",
-                    equipment_path(
-                      @equipment,
-                      expand_open_repairs: ("true" unless @expand_open_repairs),
-                      expand_closed_repairs: ("true" if @expand_closed_repairs)
-                    ),
-                    class: "equipment-ticket-history__repair-toggle",
-                    aria: {
-                      controls: "open-maintenance-ticket-table",
-                      expanded: @expand_open_repairs
-                    }) %>
-      </p>
-    <% end %>
     <table class="equipment-ticket-history__table" id="open-maintenance-ticket-table">
       <caption>Existing problems for <%= @equipment.name %></caption>
       <thead>
         <tr>
           <th scope="col">Tickets</th>
           <th scope="col">Priority</th>
-          <th scope="col">Repairs</th>
+          <th scope="col">
+            Repairs
+            <% if @open_maintenance_tickets.any? { |ticket| ticket.repair_records.any? } %>
+              <%= link_to(@expand_open_repairs ? "Collapse all repairs" : "Expand all repairs",
+                          equipment_path(
+                            @equipment,
+                            expand_open_repairs: ("true" unless @expand_open_repairs),
+                            expand_closed_repairs: ("true" if @expand_closed_repairs),
+                            expand_rejected_repairs: ("true" if @expand_rejected_repairs),
+                            show_all_closed_tickets: ("true" if @show_all_closed_tickets)
+                          ),
+                          class: "equipment-ticket-history__repair-toggle",
+                          aria: {
+                            controls: "open-maintenance-ticket-table",
+                            expanded: @expand_open_repairs
+                          }) %>
+            <% end %>
+          </th>
           <th scope="col">Date Reported</th>
           <th scope="col">Assigned Technician</th>
           <th scope="col">Status</th>

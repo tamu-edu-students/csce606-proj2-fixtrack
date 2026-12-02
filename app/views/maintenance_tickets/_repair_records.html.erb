@@ -106,7 +106,7 @@
       </tbody>
     </table>
     <% if hidden_repair_record_ids.any? || show_all_repair_records %>
-      <%= link_to(show_all_repair_records ? "Show only the 5 latest repair records" : "Show all repair records",
+      <%= link_to(show_all_repair_records ? "Show 5 latest repair records" : "Show all repair records",
                   maintenance_ticket_path(
                     ticket,
                     repair_records_order: sort_order,

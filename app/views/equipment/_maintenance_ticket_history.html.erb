@@ -1,55 +1,58 @@
 <section class="equipment-ticket-history ticket-panel" aria-labelledby="<%= list_id %>-heading">
+  <% table_layout = local_assigns.fetch(:table_layout, false) %>
+  <% if table_layout %>
+    <% expand_repairs = local_assigns.fetch(:expand_repairs, false) %>
+    <% expand_param = local_assigns.fetch(:expand_param, :expand_closed_repairs).to_sym %>
+    <% date_heading = local_assigns.fetch(:date_heading, "Date Closed") %>
+    <% ticket_limit = local_assigns[:ticket_limit] %>
+    <% show_all_tickets = local_assigns.fetch(:show_all_tickets, false) %>
+    <% visible_tickets = ticket_limit && !show_all_tickets ? tickets.first(ticket_limit) : tickets %>
+    <% tickets_have_repairs = visible_tickets.any? { |ticket| ticket.repair_records.any? } %>
+    <% has_more_tickets = ticket_limit && tickets.length > ticket_limit %>
+  <% end %>
   <h2 id="<%= list_id %>-heading"><%= title %></h2>
   <% if tickets.any? %>
-    <% if local_assigns.fetch(:table_layout, false) %>
-      <% expand_repairs = local_assigns.fetch(:expand_repairs, false) %>
-      <% expand_param = local_assigns.fetch(:expand_param, :expand_closed_repairs).to_sym %>
-      <% date_heading = local_assigns.fetch(:date_heading, "Date Closed") %>
-      <% ticket_limit = local_assigns[:ticket_limit] %>
-      <% show_all_tickets = local_assigns.fetch(:show_all_tickets, false) %>
-      <% visible_tickets = ticket_limit && !show_all_tickets ? tickets.first(ticket_limit) : tickets %>
-      <% tickets_have_repairs = visible_tickets.any? { |ticket| ticket.repair_records.any? } %>
-      <% has_more_tickets = ticket_limit && tickets.length > ticket_limit %>
-      <% if tickets_have_repairs %>
-        <p class="equipment-ticket-history__repair-controls">
-          <% expansion_query = {
-            expand_open_repairs: ("true" if @expand_open_repairs),
-            expand_closed_repairs: ("true" if @expand_closed_repairs),
-            expand_rejected_repairs: ("true" if @expand_rejected_repairs),
-            show_all_closed_tickets: ("true" if @show_all_closed_tickets)
-          } %>
-          <% expansion_query[expand_param] = ("true" unless expand_repairs) %>
-          <%= link_to(expand_repairs ? "Collapse all repairs" : "Expand all repairs",
-                      equipment_path(@equipment, expansion_query),
-                      class: "equipment-ticket-history__repair-toggle",
-                      aria: {
-                        controls: list_id,
-                        expanded: expand_repairs
-                      }) %>
-        </p>
-      <% end %>
-      <% if has_more_tickets %>
-        <p class="equipment-ticket-history__ticket-controls">
-          <%= link_to(show_all_tickets ? "Show only the 5 most recent tickets" : "Show all tickets",
-                      equipment_path(
-                        @equipment,
-                        expand_open_repairs: ("true" if @expand_open_repairs),
-                        expand_closed_repairs: ("true" if @expand_closed_repairs),
-                        expand_rejected_repairs: ("true" if @expand_rejected_repairs),
-                        show_all_closed_tickets: ("true" unless show_all_tickets)
-                      ),
-                      class: "equipment-ticket-history__ticket-toggle",
-                      aria: {
-                        controls: list_id,
-                        expanded: show_all_tickets
-                      }) %>
-        </p>
-      <% end %>
+    <% if table_layout %>
       <table class="equipment-ticket-history__table" id="<%= list_id %>">
         <thead>
           <tr>
-            <th scope="col">Ticket</th>
-            <th scope="col">Repairs</th>
+            <th scope="col">
+              Ticket
+              <% if has_more_tickets %>
+                <%= link_to(show_all_tickets ? "Show 5 most recent tickets" : "Show all tickets",
+                            equipment_path(
+                              @equipment,
+                              expand_open_repairs: ("true" if @expand_open_repairs),
+                              expand_closed_repairs: ("true" if @expand_closed_repairs),
+                              expand_rejected_repairs: ("true" if @expand_rejected_repairs),
+                              show_all_closed_tickets: ("true" unless show_all_tickets)
+                            ),
+                            class: "equipment-ticket-history__ticket-toggle",
+                            aria: {
+                              controls: list_id,
+                              expanded: show_all_tickets
+                            }) %>
+              <% end %>
+            </th>
+            <th scope="col">
+              Repairs
+              <% if tickets_have_repairs %>
+                <% expansion_query = {
+                  expand_open_repairs: ("true" if @expand_open_repairs),
+                  expand_closed_repairs: ("true" if @expand_closed_repairs),
+                  expand_rejected_repairs: ("true" if @expand_rejected_repairs),
+                  show_all_closed_tickets: ("true" if @show_all_closed_tickets)
+                } %>
+                <% expansion_query[expand_param] = ("true" unless expand_repairs) %>
+                <%= link_to(expand_repairs ? "Collapse all repairs" : "Expand all repairs",
+                            equipment_path(@equipment, expansion_query),
+                            class: "equipment-ticket-history__repair-toggle",
+                            aria: {
+                              controls: list_id,
+                              expanded: expand_repairs
+                            }) %>
+              <% end %>
+            </th>
             <th scope="col">Priority</th>
             <th scope="col"><%= date_heading %></th>
             <th scope="col">Assigned Technician</th>

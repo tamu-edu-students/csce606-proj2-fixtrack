@@ -69,6 +69,7 @@ RSpec.describe EquipmentController, type: :controller do
     ]
     ticket_groups.each do |group, statuses|
       statuses.each_with_index do |status, index|
+        closed_at_offset = { 4 => 5, 5 => 4 }.fetch(index, index)
         ticket = MaintenanceTicket.create!(
           title: "#{status.humanize} ticket #{index}",
           description: "Equipment history test.",
@@ -77,7 +78,8 @@ RSpec.describe EquipmentController, type: :controller do
           equipment: item,
           reporter: reporter,
           assigned_technician: %w[assigned in_progress].include?(status) ? technician : nil,
-          created_at: Time.current + index.seconds
+          created_at: Time.current + index.seconds,
+          updated_at: Time.current + (group == "closed" ? closed_at_offset : index).seconds
         )
         if group == "open" && status == "in_progress"
           ticket.repair_records.create!(
@@ -118,7 +120,7 @@ RSpec.describe EquipmentController, type: :controller do
       ])
     expect(open_tickets.at_css("h2").text).to eq("Open Maintenance Tickets")
     expect(open_tickets["class"].split).to include("ticket-panel")
-    expect(open_tickets.css("thead th").map(&:text))
+    expect(open_tickets.css("thead th").map { |header| header.text.gsub(header.at_css("a")&.text.to_s, "").squish })
       .to eq([ "Tickets", "Priority", "Repairs", "Date Reported", "Assigned Technician", "Status" ])
     expect(open_tickets.css("tbody tr").length).to eq(6)
     expect(open_tickets.text).to include("In progress", "Assigned")
@@ -126,13 +128,18 @@ RSpec.describe EquipmentController, type: :controller do
       "Pump inspection", technician.name, "Date Reported", "Priority"
     )
     expect(open_tickets.text).not_to include("Rejected ticket 0", "Closed ticket")
-    expect(closed_tickets.css("thead th").map(&:text))
+    expect(closed_tickets.css("thead th").map { |header| header.text.gsub(header.at_css("a")&.text.to_s, "").squish })
       .to eq([ "Ticket", "Repairs", "Priority", "Date Closed", "Assigned Technician" ])
-    expect(rejected_tickets.css("thead th").map(&:text))
+    expect(rejected_tickets.css("thead th").map { |header| header.text.gsub(header.at_css("a")&.text.to_s, "").squish })
       .to eq([ "Ticket", "Repairs", "Priority", "Date Closed", "Assigned Technician" ])
+    expect(open_tickets.css("thead th")[2].at_css(".equipment-ticket-history__repair-toggle")).to be_present
+    expect(closed_tickets.css("thead th")[0].at_css(".equipment-ticket-history__ticket-toggle")).to be_present
+    expect(closed_tickets.css("thead th")[1].at_css(".equipment-ticket-history__repair-toggle")).to be_present
     expect(closed_tickets.css("tbody tr").length).to eq(5)
     expect(closed_tickets.css("tbody tr[hidden]")).to be_empty
     expect(closed_tickets.at_css("tbody tr:first-child td:first-child a").text)
+      .to include("Closed ticket 4")
+    expect(closed_tickets.at_css("tbody tr:nth-child(2) td:first-child a").text)
       .to include("Closed ticket 5")
     show_all_link = closed_tickets.parent.at_css(".equipment-ticket-history__ticket-toggle")
     expect(show_all_link.text).to eq("Show all tickets")
@@ -154,7 +161,9 @@ RSpec.describe EquipmentController, type: :controller do
     end
     expect(closed_row.css(".equipment-ticket-history__repairs li").map { |repair| repair.text.squish })
       .to eq(expected_repairs)
-    long_title_ticket = closed_tickets.at_css("tbody tr:nth-child(2)")
+    long_title_ticket = closed_tickets.css("tbody tr").find do |row|
+      row.text.include?("Closed ticket 4")
+    end
     long_title_repairs = MaintenanceTicket.find_by!(title: "Closed ticket 4")
       .repair_records.order(created_at: :desc, id: :desc).to_a
     expect(long_title_ticket.css(".equipment-ticket-history__repairs li").length)
@@ -169,8 +178,18 @@ RSpec.describe EquipmentController, type: :controller do
     get :show, params: { id: item.id, show_all_closed_tickets: "true" }
     all_closed_tickets = Nokogiri::HTML(response.body).at_css("#closed-maintenance-tickets")
     expect(all_closed_tickets.css("tbody tr").length).to eq(6)
+    expect(all_closed_tickets.css("tbody tr td:first-child a").map do |link|
+      link.text.split(" / ", 2).last
+    end).to eq([
+      "Closed ticket 4",
+      "Closed ticket 5",
+      "Closed ticket 3",
+      "Closed ticket 2",
+      "Closed ticket 1",
+      "Closed ticket 0"
+    ])
     expect(all_closed_tickets.parent.at_css(".equipment-ticket-history__ticket-toggle").text)
-      .to eq("Show only the 5 most recent tickets")
+      .to eq("Show 5 most recent tickets")
   end
 
   it "renders creation and edit forms" do
