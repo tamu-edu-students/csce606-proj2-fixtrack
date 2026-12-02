@@ -415,23 +415,31 @@
 }
 
 .ticket-repair-history__repair-column {
-  width: 70%;
+  width: 50%;
 }
 
 .ticket-repair-history__recorded-column {
-  width: 30%;
+  width: 25%;
+}
+
+.ticket-repair-history__technician-column {
+  width: 25%;
 }
 
 .ticket-repair-history__repair-column--with-actions {
-  width: 52%;
+  width: 42%;
 }
 
 .ticket-repair-history__recorded-column--with-actions {
-  width: 26%;
+  width: 22%;
+}
+
+.ticket-repair-history__technician-column--with-actions {
+  width: 18%;
 }
 
 .ticket-repair-history__actions-column {
-  width: 22%;
+  width: 18%;
 }
 
 .ticket-repair-history__table th,
@@ -508,6 +516,14 @@
 
 .ticket-repair-history__delete-confirmation p {
   margin: 0.35rem 0;
+}
+
+.ticket-repair-history__delete-confirmation > summary {
+  list-style: none;
+}
+
+.ticket-repair-history__delete-confirmation > summary::-webkit-details-marker {
+  display: none;
 }
 
 .ticket-repair-history__delete-form {

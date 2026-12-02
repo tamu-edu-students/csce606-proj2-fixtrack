@@ -20,10 +20,12 @@
         <% if can_manage_repairs %>
           <col class="ticket-repair-history__repair-column ticket-repair-history__repair-column--with-actions">
           <col class="ticket-repair-history__recorded-column ticket-repair-history__recorded-column--with-actions">
+          <col class="ticket-repair-history__technician-column ticket-repair-history__technician-column--with-actions">
           <col class="ticket-repair-history__actions-column">
         <% else %>
           <col class="ticket-repair-history__repair-column">
           <col class="ticket-repair-history__recorded-column">
+          <col class="ticket-repair-history__technician-column">
         <% end %>
       </colgroup>
       <thead>
@@ -52,6 +54,7 @@
                           expand_repair_records: ("true" if all_repair_records_expanded)
                         ) %>
           </th>
+          <th scope="col">Technician</th>
           <% if can_manage_repairs %>
             <th scope="col">Actions</th>
           <% end %>
@@ -71,6 +74,7 @@
                 <%= repair_record.created_at.strftime("%m/%d/%y %I:%M %p") %>
               </time>
             </td>
+            <td><%= repair_record.technician&.name || "Unknown" %></td>
             <% if can_manage_repairs %>
               <td>
                 <div class="ticket-repair-history__actions">

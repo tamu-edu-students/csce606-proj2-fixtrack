@@ -128,6 +128,16 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       )
     end
 
+    let(:other_technician) do
+      User.create!(
+        name: "Jordan Technician",
+        email: "jordan@example.com",
+        password: "password",
+        role: "technician",
+        company: company
+      )
+    end
+
     let!(:oldest_repair_record) do
       ticket.repair_records.create!(
         technician: technician,
@@ -138,7 +148,7 @@ RSpec.describe "maintenance_tickets/show", type: :view do
     end
     let!(:newest_repair_record) do
       ticket.repair_records.create!(
-        technician: technician,
+        technician: other_technician,
         title: "Follow-up repair",
         description: "Adjusted the motor.",
         created_at: Time.zone.parse("2026-11-16 09:00")
@@ -156,7 +166,7 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       expect(html.at_css(".ticket-repair-history")["aria-label"]).to eq("Repair history")
       expect(html.css("ul, ol")).to be_empty
       expect(table.css("th").map { |header| header.text.gsub(/\s+/, " ").strip }).to eq(
-        [ "Repair Expand all", "Recorded at ↑" ]
+        [ "Repair Expand all", "Recorded at ↑", "Technician" ]
       )
       expect(table.at_css(".ticket-repair-history__toggle")["href"])
         .to include("expand_repair_records=true")
@@ -171,6 +181,8 @@ RSpec.describe "maintenance_tickets/show", type: :view do
       expect(rows.first.text).to include(
         oldest_repair_record.created_at.strftime("%m/%d/%y %I:%M %p")
       )
+      expect(rows.map { |row| row.css("td")[2].text.strip })
+        .to eq([ technician.name, other_technician.name ])
       expect(table.at_css("th[aria-sort] a")["href"]).to include("repair_records_order=desc")
     end
 
