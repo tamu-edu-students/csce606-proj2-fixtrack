@@ -130,10 +130,13 @@ RSpec.describe EquipmentController, type: :controller do
       .to eq([ "Ticket", "Repairs", "Priority", "Date Closed", "Assigned Technician" ])
     expect(rejected_tickets.css("thead th").map(&:text))
       .to eq([ "Ticket", "Repairs", "Priority", "Date Closed", "Assigned Technician" ])
-    expect(closed_tickets.css("tbody tr").length).to eq(6)
+    expect(closed_tickets.css("tbody tr").length).to eq(5)
     expect(closed_tickets.css("tbody tr[hidden]")).to be_empty
     expect(closed_tickets.at_css("tbody tr:first-child td:first-child a").text)
       .to include("Closed ticket 5")
+    show_all_link = closed_tickets.parent.at_css(".equipment-ticket-history__ticket-toggle")
+    expect(show_all_link.text).to eq("Show all tickets")
+    expect(show_all_link["href"]).to eq(equipment_path(item, show_all_closed_tickets: "true"))
     expect(rejected_tickets.css("tbody tr").length).to eq(1)
     expect(rejected_tickets.text).to include("Rejected ticket 0")
     closed_ticket = MaintenanceTicket.find_by!(title: "Closed ticket 5")
@@ -158,10 +161,16 @@ RSpec.describe EquipmentController, type: :controller do
       .to eq(long_title_repairs.length)
     expect(long_title_ticket.text).to include(long_title_repairs.first.title, technician.name)
     no_repairs_ticket = closed_tickets.at_css("tbody tr:nth-child(3)")
-    expect(no_repairs_ticket.at_css("details summary").text).to eq("No repairs")
+    expect(no_repairs_ticket.at_css("details")).to be_nil
     expect(no_repairs_ticket.at_css(".equipment-ticket-history__empty-repairs").text)
-      .to eq("No repair records.")
+      .to eq("No repairs")
     expect(closed_tickets.parent.at_css("[data-equipment-ticket-list-toggle]")).to be_nil
+
+    get :show, params: { id: item.id, show_all_closed_tickets: "true" }
+    all_closed_tickets = Nokogiri::HTML(response.body).at_css("#closed-maintenance-tickets")
+    expect(all_closed_tickets.css("tbody tr").length).to eq(6)
+    expect(all_closed_tickets.parent.at_css(".equipment-ticket-history__ticket-toggle").text)
+      .to eq("Show only the 5 most recent tickets")
   end
 
   it "renders creation and edit forms" do

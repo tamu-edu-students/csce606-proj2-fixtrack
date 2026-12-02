@@ -5,13 +5,18 @@
       <% expand_repairs = local_assigns.fetch(:expand_repairs, false) %>
       <% expand_param = local_assigns.fetch(:expand_param, :expand_closed_repairs).to_sym %>
       <% date_heading = local_assigns.fetch(:date_heading, "Date Closed") %>
-      <% tickets_have_repairs = tickets.any? { |ticket| ticket.repair_records.any? } %>
+      <% ticket_limit = local_assigns[:ticket_limit] %>
+      <% show_all_tickets = local_assigns.fetch(:show_all_tickets, false) %>
+      <% visible_tickets = ticket_limit && !show_all_tickets ? tickets.first(ticket_limit) : tickets %>
+      <% tickets_have_repairs = visible_tickets.any? { |ticket| ticket.repair_records.any? } %>
+      <% has_more_tickets = ticket_limit && tickets.length > ticket_limit %>
       <% if tickets_have_repairs %>
         <p class="equipment-ticket-history__repair-controls">
           <% expansion_query = {
             expand_open_repairs: ("true" if @expand_open_repairs),
             expand_closed_repairs: ("true" if @expand_closed_repairs),
-            expand_rejected_repairs: ("true" if @expand_rejected_repairs)
+            expand_rejected_repairs: ("true" if @expand_rejected_repairs),
+            show_all_closed_tickets: ("true" if @show_all_closed_tickets)
           } %>
           <% expansion_query[expand_param] = ("true" unless expand_repairs) %>
           <%= link_to(expand_repairs ? "Collapse all repairs" : "Expand all repairs",
@@ -20,6 +25,23 @@
                       aria: {
                         controls: list_id,
                         expanded: expand_repairs
+                      }) %>
+        </p>
+      <% end %>
+      <% if has_more_tickets %>
+        <p class="equipment-ticket-history__ticket-controls">
+          <%= link_to(show_all_tickets ? "Show only the 5 most recent tickets" : "Show all tickets",
+                      equipment_path(
+                        @equipment,
+                        expand_open_repairs: ("true" if @expand_open_repairs),
+                        expand_closed_repairs: ("true" if @expand_closed_repairs),
+                        expand_rejected_repairs: ("true" if @expand_rejected_repairs),
+                        show_all_closed_tickets: ("true" unless show_all_tickets)
+                      ),
+                      class: "equipment-ticket-history__ticket-toggle",
+                      aria: {
+                        controls: list_id,
+                        expanded: show_all_tickets
                       }) %>
         </p>
       <% end %>
@@ -34,7 +56,7 @@
           </tr>
         </thead>
         <tbody>
-          <% tickets.each do |ticket| %>
+          <% visible_tickets.each do |ticket| %>
             <% repair_records = ticket.repair_records.to_a.sort_by { |repair| [ repair.created_at, repair.id ] }.reverse %>
             <tr>
               <td>
@@ -43,12 +65,16 @@
                             class: "equipment-ticket-history__ticket-link" %>
               </td>
               <td>
-                <details id="<%= list_id %>-repairs-<%= ticket.id %>"
-                         class="equipment-ticket-history__repair-details"
-                         <%= "open" if expand_repairs %>>
-                  <summary><%= repair_records.any? ? pluralize(repair_records.length, "repair") : "No repairs" %></summary>
-                  <%= render "equipment/repair_record_summaries", repair_records: repair_records %>
-                </details>
+                <% if repair_records.any? %>
+                  <details id="<%= list_id %>-repairs-<%= ticket.id %>"
+                           class="equipment-ticket-history__repair-details"
+                           <%= "open" if expand_repairs %>>
+                    <summary><%= pluralize(repair_records.length, "repair") %></summary>
+                    <%= render "equipment/repair_record_summaries", repair_records: repair_records %>
+                  </details>
+                <% else %>
+                  <span class="equipment-ticket-history__empty-repairs">No repairs</span>
+                <% end %>
               </td>
               <td><%= ticket.priority.humanize %></td>
               <td>

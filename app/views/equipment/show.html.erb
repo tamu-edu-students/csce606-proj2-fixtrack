@@ -71,12 +71,16 @@
             </td>
             <td><%= ticket.priority.humanize %></td>
             <td>
-              <details id="open-ticket-repairs-<%= ticket.id %>"
-                       class="equipment-ticket-history__repair-details"
-                       <%= "open" if @expand_open_repairs %>>
-                <summary><%= repair_records.any? ? pluralize(repair_records.length, "repair") : "No repairs" %></summary>
-                <%= render "equipment/repair_record_summaries", repair_records: repair_records %>
-              </details>
+              <% if repair_records.any? %>
+                <details id="open-ticket-repairs-<%= ticket.id %>"
+                         class="equipment-ticket-history__repair-details"
+                         <%= "open" if @expand_open_repairs %>>
+                  <summary><%= pluralize(repair_records.length, "repair") %></summary>
+                  <%= render "equipment/repair_record_summaries", repair_records: repair_records %>
+                </details>
+              <% else %>
+                <span class="equipment-ticket-history__empty-repairs">No repairs</span>
+              <% end %>
             </td>
             <td>
               <time datetime="<%= ticket.created_at.iso8601 %>">
@@ -103,7 +107,9 @@
            table_layout: true,
            expand_repairs: @expand_closed_repairs,
            expand_param: :expand_closed_repairs,
-           date_heading: "Date Closed" %>
+           date_heading: "Date Closed",
+           ticket_limit: 5,
+           show_all_tickets: @show_all_closed_tickets %>
 
 <%= render "maintenance_ticket_history",
            title: "Rejected Maintenance Tickets",

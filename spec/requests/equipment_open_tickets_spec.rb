@@ -60,6 +60,7 @@ RSpec.describe "Equipment open tickets", type: :request do
     )
     open_ticket = ticket_for(equipment, title: "Open repair", status: "in_progress")
     open_ticket.update!(assigned_technician: technician)
+    ticket_for(equipment, title: "Open ticket without repairs", status: "submitted")
     closed_ticket = ticket_for(equipment, title: "Closed repair", status: "closed")
     rejected_ticket = ticket_for(equipment, title: "Rejected repair", status: "rejected")
     [ open_ticket, closed_ticket, rejected_ticket ].each do |ticket|
@@ -81,10 +82,14 @@ RSpec.describe "Equipment open tickets", type: :request do
     closed_table = html.at_css("#closed-maintenance-tickets")
     rejected_table = html.at_css("#rejected-maintenance-tickets")
     expect(open_table.at_css("tbody details summary").text).to eq("2 repairs")
+    open_repair_row = open_table.css("tbody tr").find { |row| row.text.include?("Open repair") }
+    expect(open_repair_row.at_css("td:nth-child(5)").text).to eq(technician.name)
+    open_no_repairs_row = open_table.css("tbody tr").find { |row| row.text.include?("Open ticket without repairs") }
+    expect(open_no_repairs_row.at_css("details")).to be_nil
+    expect(open_no_repairs_row.at_css(".equipment-ticket-history__empty-repairs").text).to eq("No repairs")
     expect(closed_table.at_css("tbody details summary").text).to eq("2 repairs")
     expect(rejected_table.at_css("tbody details summary").text).to eq("2 repairs")
     expect(open_table.at_css("thead").text).to include("Assigned Technician")
-    expect(open_table.at_css("tbody tr td:nth-child(5)").text).to eq(technician.name)
     expect(closed_table.at_css("thead").text).to include("Assigned Technician")
     expect(rejected_table.at_css("thead").text).to include("Assigned Technician")
     expect(html.css("tbody details[open]")).to be_empty
