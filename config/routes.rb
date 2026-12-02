@@ -8,7 +8,8 @@ Rails.application.routes.draw do
 
   # Authentication
   devise_for :users, controllers: {
-    registrations: "users/registrations"
+    registrations: "users/registrations",
+    sessions: "users/sessions"
   }
 
   # Inertia example
@@ -23,8 +24,7 @@ Rails.application.routes.draw do
   end
 
   # User management
-  resources :users, only: %i[new create], path: "manage_users"
-  get "/manage_users", to: "users#index", as: :manage_users
+  resources :users, path: "manage_users", only: %i[index new create]
 
   # Maintenance tickets
   resources :maintenance_tickets,

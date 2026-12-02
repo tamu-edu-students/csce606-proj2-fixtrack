@@ -1,4 +1,4 @@
-<h2>Create User</h2>
+<h2>Add Team Member</h2>
 
 <%= form_with model: @user, url: users_path do |f| %>
   <% if @user.errors.any? %>
@@ -43,7 +43,7 @@
   </div>
 
   <div class="actions">
-    <%= f.submit "create user" %>
+    <%= f.submit "Add Team Member" %>
   </div>
 
   <% if @success_message.present? %>

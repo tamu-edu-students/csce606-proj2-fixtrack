@@ -15,7 +15,18 @@ Feature: User creation
     And I fill in "Password" with "password123"
     And I fill in "Password confirmation" with "password123"
     And I select "role" with "Technician"
-    And I click "create user"
+    And I click "Add Team Member"
     Then I should see "Technician created successfully"
     And a user with email "robin@example.com" should exist
     And the user "robin@example.com" should belong to the company "ABC Company" 
+
+  Scenario: Reject a user with an email that already exists
+    Given a user with email "robin@example.com" already exists
+    And I am on the user creation page
+    When I fill in "Name" with "Nightwing"
+    And I fill in "Email" with "robin@example.com"
+    And I fill in "Password" with "password123"
+    And I fill in "Password confirmation" with "password123"
+    And I select "role" with "Technician"
+    And I click "Add Team Member"
+    Then I should see "Email has already been taken"

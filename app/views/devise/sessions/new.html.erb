@@ -1,26 +1,68 @@
-<h2>Log in</h2>
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
 
-<%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-  <div class="field">
-    <p><%= f.label :email %></p>
-    <p><%= f.email_field :email, autofocus: true, autocomplete: "email" %></p>
-  </div>
+      <div class="text-center mb-4">
+        <%= link_to root_path, class: "text-decoration-none fs-3 fw-bold" do %>
+          <span class="text-primary">Fix</span><span class="text-dark">Track</span>
+        <% end %>
 
-  <div class="field">
-    <p><%= f.label :password %></p>
-    <p><%= f.password_field :password, autocomplete: "current-password" %></p>
-  </div>
+        <h2 class="fw-bold mt-4">Welcome back</h2>
+        <p class="text-secondary">Sign in to your FixTrack account</p>
+      </div>
 
-  <% if devise_mapping.rememberable? %>
-    <div class="field">
-      <p><%= f.check_box :remember_me %></p>
-      <p><%= f.label :remember_me %></p>
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4 p-md-5">
+          <% if flash[:alert].present? %>
+            <div class="alert alert-danger" role="alert">
+              <%= flash[:alert] %>
+            </div>
+          <% end %>
+
+          <% if flash[:notice].present? %>
+            <div class="alert alert-success" role="alert">
+              <%= flash[:notice] %>
+            </div>
+          <% end %>
+          <%= form_for(resource, as: resource_name,
+              url: session_path(resource_name)) do |f| %>
+
+            <div class="mb-4">
+              <%= f.label :email, class: "form-label fw-semibold" %>
+              <%= f.email_field :email,
+                  autofocus: true,
+                  autocomplete: "email",
+                  class: "form-control form-control-lg" %>
+            </div>
+
+            <div class="mb-4">
+              <%= f.label :password, class: "form-label fw-semibold" %>
+              <%= f.password_field :password,
+                  autocomplete: "current-password",
+                  class: "form-control form-control-lg" %>
+            </div>
+
+            <% if devise_mapping.rememberable? %>
+              <div class="form-check mb-4">
+                <%= f.check_box :remember_me, class: "form-check-input" %>
+                <%= f.label :remember_me, class: "form-check-label" %>
+              </div>
+            <% end %>
+
+            <%= f.submit "Log in", class: "btn btn-primary btn-lg w-100" %>
+          <% end %>
+
+          <div class="text-center mt-4">
+            <%= render "devise/shared/links" %>
+          </div>
+
+        </div>
+      </div>
+
+      <p class="text-center text-secondary small mt-4">
+        Secure equipment maintenance management with FixTrack.
+      </p>
+
     </div>
-  <% end %>
-
-  <div class="actions">
-    <%= f.submit "Log in" %>
   </div>
-<% end %>
-
-<%= render "devise/shared/links" %>
+</div>

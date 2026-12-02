@@ -1,0 +1,42 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <%= link_to "FixTrack", root_path, class: "navbar-brand fw-bold" %>
+
+    <ul class="navbar-nav me-auto mb-2 mb-lg-0 flex-row flex-wrap gap-3">
+      <% if user_signed_in? %>
+        <li class="nav-item">
+          <%= link_to "Maintenance Tickets",
+                      maintenance_tickets_path,
+                      class: "nav-link" %>
+        </li>
+
+        <% if current_user.role == "manager" %>
+          <li class="nav-item">
+            <%= link_to "Team Members",
+                        users_path,
+                        class: "nav-link" %>
+          </li>
+        <% end %>
+      <% end %>
+    </ul>
+
+    <div class="d-flex align-items-center gap-3">
+      <% if user_signed_in? %>
+        <span class="text-light"><%= current_user.name %></span>
+
+        <%= button_to "Log Out",
+                      destroy_user_session_path,
+                      method: :delete,
+                      class: "btn btn-outline-light btn-sm" %>
+      <% else %>
+        <%= link_to "Log In",
+                    new_user_session_path,
+                    class: "btn btn-outline-light btn-sm" %>
+
+        <%= link_to "Get Started",
+                    new_user_registration_path,
+                    class: "btn btn-primary btn-sm" %>
+      <% end %>
+    </div>
+  </div>
+</nav>

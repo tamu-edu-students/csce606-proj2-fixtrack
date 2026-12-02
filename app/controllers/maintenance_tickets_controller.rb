@@ -9,10 +9,16 @@ class MaintenanceTicketsController < ApplicationController
   before_action :authenticate_user!
   helper_method :status_options_for
 
-  def index
-    @maintenance_tickets = ticket_scope.order(created_at: :desc)
-    @empty_state_message = current_user.technician? ? "You have no tickets to work on." : "No issues have been reported."
-  end
+def index
+  @maintenance_tickets = ticket_scope.order(created_at: :desc)
+  @empty_state_message = current_user.technician? ? "You have no tickets to work on." : "No issues have been reported."
+
+  render inertia: "MaintenanceTickets/Index",
+         props: {
+           tickets: @maintenance_tickets.as_json,
+           empty_state_message: @empty_state_message
+         }
+end
 
   def new
     @maintenance_ticket = MaintenanceTicket.new
