@@ -66,7 +66,10 @@ RSpec.describe "Manager ticket queue controller" do
         status, _headers, body = get_queue
 
         expect(status).to eq(200)
-        expect(body).to include("Manager ticket queue", "No active tickets.")
+        html = Nokogiri::HTML(body)
+        expect(html.at_css("main h1").text).to eq("All Issues")
+        expect(html.at_css("main h2").text).to eq("Issue register")
+        expect(html.text).to include("No active tickets.")
       end
     end
   end
@@ -157,7 +160,7 @@ RSpec.describe "Manager ticket queue controller" do
   it "uses a GET form with selected filters and resets pagination on apply" do
     allow(query).to receive_messages(status: "closed", sort: "newest", page: 2, previous_page?: true)
     html = document
-    form = html.at_css('form')
+    form = html.at_css('form.ticket-queue__filters')
 
     expect(form["method"]).to eq("get")
     expect(form["action"]).to eq("/manager/maintenance_tickets")
