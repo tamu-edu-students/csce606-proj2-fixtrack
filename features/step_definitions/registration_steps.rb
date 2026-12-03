@@ -52,3 +52,12 @@ Given("a manager account exists with email {string}") do |email|
     company: company
   )
 end
+
+When("the manager logs out") do
+  click_button "Log Out"
+end
+
+Then("I should be logged in successfully") do
+  expect(page).to have_content("Log Out")
+  expect(page).not_to have_content("Log in")
+end

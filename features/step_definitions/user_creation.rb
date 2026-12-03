@@ -32,3 +32,42 @@ Given("a user with email {string} already exists") do |email|
     role: "technician"
   )
 end
+
+
+When("the manager creates a technician with email {string}") do |email|
+  visit new_user_path
+
+  fill_in "Name", with: "Dick Grayson"
+  fill_in "Email", with: email
+  fill_in "Password", with: "password123"
+  fill_in "Password confirmation", with: "password123"
+  select "Technician", from: "role"
+
+  click_button "Add Team Member"
+
+  expect(page).to have_content("Technician created successfully")
+end
+
+Given("a technician with email {string} exists") do |email|
+  @company.users.create!(
+    name: "Dick Grayson",
+    email: email,
+    password: "password123",
+    password_confirmation: "password123",
+    role: "technician"
+  )
+end
+
+Given("a reporter with email {string} exists") do |email|
+  @company.users.create!(
+    name: "Barbara Gordon",
+    email: email,
+    password: "password123",
+    password_confirmation: "password123",
+    role: "reporter"
+  )
+end
+
+When("I visit the Team Members page") do
+  visit users_path
+end
