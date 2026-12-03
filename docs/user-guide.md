@@ -18,7 +18,9 @@ problem report through repair completion.
 
 ### Admin
 
-Your workflow is to provision the people who will use FixTrack:
+The first Admin account is bootstrapped by an operator using the environment
+variables documented in [Admin provisioning](admin-provisioning.md). Sign in
+with that account to provision the people who will use FixTrack:
 
 1. Sign in with the initial Admin account.
 2. Create users and assign each person the appropriate role.

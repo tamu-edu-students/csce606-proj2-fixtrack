@@ -13,10 +13,9 @@
   <% end %>
 
   <div class="field">
-    <%= f.label :role, "role" %>
-    <%= f.select :role,
-        [["Technician", "technician"], ["Reporter", "reporter"]],
-        { prompt: "Select User Type" } %>
+    <%= f.label :role, "User Type" %>
+    <%= f.select :role, @assignable_roles.map { |role| [role.humanize, role] },
+        { prompt: "Select User Type" }, required: true %>
   </div>
 
   <div class="field">
@@ -43,13 +42,6 @@
   </div>
 
   <div class="actions">
-    <%= f.submit "create user" %>
+    <%= f.submit "Create user" %>
   </div>
-
-  <% if @success_message.present? %>
-  <p class="success-message">
-    <%= @success_message %>
-  </p>
 <% end %>
-<% end %>
- 

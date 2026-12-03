@@ -18,9 +18,7 @@ end
 Given("I am on the user creation page") do
   visit new_user_path
 
-  puts "CURRENT URL: #{page.current_url}"
-  puts "FORM ACTION: #{page.find('form')[:action]}"
-  puts "FORM METHOD: #{page.find('form')[:method]}"
+  expect(page).to have_css('form[action="/manage_users"]')
 end
 
 When("I select {string} with {string}") do |field, value|

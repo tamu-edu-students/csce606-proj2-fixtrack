@@ -14,6 +14,9 @@
         <th>Name</th>
         <th>Email</th>
         <th>User Type</th>
+        <% if current_user.admin? %>
+          <th>Change role</th>
+        <% end %>
       </tr>
     </thead>
 
@@ -23,6 +26,15 @@
           <td><%= user.name %></td>
           <td><%= user.email %></td>
           <td><%= user.role.capitalize %></td>
+          <% if current_user.admin? %>
+            <td>
+              <%= form_with model: user, url: role_user_path(user), method: :patch do |f| %>
+                <%= f.label :role, "Role for #{user.name}", class: "visually-hidden" %>
+                <%= f.select :role, User::ROLES.map { |role| [role.humanize, role] } %>
+                <%= f.submit "Update role" %>
+              <% end %>
+            </td>
+          <% end %>
         </tr>
       <% end %>
     </tbody>

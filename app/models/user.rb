@@ -1,10 +1,12 @@
 
 class User < ApplicationRecord
-  devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable
+  ROLES = %w[admin manager technician reporter].freeze
+  MANAGER_PROVISIONABLE_ROLES = %w[technician reporter].freeze
+
+  devise :database_authenticatable, :recoverable, :rememberable, :validatable
 
   validates :name, presence: true
-  validates :role, inclusion: { in: %w[manager technician reporter] }
+  validates :role, inclusion: { in: ROLES }
 
   belongs_to :company
 
@@ -12,14 +14,12 @@ class User < ApplicationRecord
            foreign_key: :technician_id,
            class_name: "RepairRecord"
 
-  attr_accessor :company_name
+  before_update :prevent_last_admin_demotion
+  before_destroy :prevent_last_admin_destruction
 
-  before_validation :build_company, on: :create
-  before_validation :assign_role, on: :create
-
-  validates :company_name, presence: true,
-            on: :create,
-            if: -> { company.nil? }
+  def admin?
+    role == "admin"
+  end
 
   def manager?
     role == "manager"
@@ -35,17 +35,24 @@ class User < ApplicationRecord
 
   private
 
-  def build_company
-    if company_name.present? && company.nil?
-      self.company = Company.new(name: company_name)
-    end
+  def prevent_last_admin_demotion
+    return unless role_in_database == "admin" && role != "admin"
+
+    prevent_removing_last_admin
   end
 
-  def assign_role
-    if company_name.present?
-      self.role = "manager"
-    else
-      self.role ||= "reporter"
-    end
+  def prevent_last_admin_destruction
+    return unless admin?
+
+    prevent_removing_last_admin
+  end
+
+  def prevent_removing_last_admin
+    admins = self.class.where(role: "admin").order(:id).lock.to_a
+    other_admins = admins.reject { |admin| admin.id == id }
+    return if other_admins.any?
+
+    errors.add(:base, "The last Admin cannot be demoted or removed.")
+    throw(:abort)
   end
 end

@@ -22,6 +22,12 @@ RSpec.describe MaintenanceTicketPolicy do
 
         expect(described_class.new(user, ticket).update_assignment?).to be false
       end
+
+      it "allows Admins to change assignments" do
+        user = Struct.new(:role).new("admin")
+
+        expect(described_class.new(user, ticket).update_assignment?).to be(true)
+      end
     end
 
     it "denies assignment changes without a signed-in user" do

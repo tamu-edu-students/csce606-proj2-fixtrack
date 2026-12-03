@@ -1,3 +1,6 @@
 <% if manager_ticket_queue_access? %>
   <%= link_to "Ticket queue", manager_maintenance_tickets_path %>
 <% end %>
+<% if user_management_access? %>
+  <%= link_to "Company Users", manage_users_path %>
+<% end %>

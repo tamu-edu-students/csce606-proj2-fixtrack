@@ -11,6 +11,7 @@ RSpec.describe ApplicationHelper do
         namespace :manager do
           resources :maintenance_tickets, only: :index
         end
+        get "/manage_users", to: "users#index", as: :manage_users
       end
     end
   end
@@ -22,6 +23,9 @@ RSpec.describe ApplicationHelper do
       instance.define_singleton_method(:manager_maintenance_tickets_path) do
         route_helpers.manager_maintenance_tickets_path
       end
+      instance.define_singleton_method(:manage_users_path) do
+        route_helpers.manage_users_path
+      end
     end
   end
 
@@ -30,6 +34,7 @@ RSpec.describe ApplicationHelper do
       view.define_singleton_method(:current_user) { Struct.new(:role).new(role) }
 
       expect(view.render(partial: "shared/navigation")).to include('href="/manager/maintenance_tickets"', "Ticket queue")
+      expect(view.render(partial: "shared/navigation")).to include('href="/manage_users"', "Company Users")
     end
   end
 
@@ -38,6 +43,7 @@ RSpec.describe ApplicationHelper do
       view.define_singleton_method(:current_user) { Struct.new(:role).new(role) }
 
       expect(view.render(partial: "shared/navigation")).not_to include("Ticket queue")
+      expect(view.render(partial: "shared/navigation")).not_to include("Company Users")
     end
   end
 

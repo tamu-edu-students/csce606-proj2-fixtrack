@@ -1,8 +1,4 @@
 
-Given("I am on the manager registration page") do
-  visit new_user_registration_path
-end
-
 When("I fill in {string} with {string}") do |field, value|
   fill_in field, with: value
 end
@@ -19,12 +15,12 @@ Then("a user with email {string} should exist") do |email|
   expect(User.find_by(email: email)).to be_present
 end
 
-Then("a company named {string} should exist") do |company_name|
-  expect(Company.find_by(name: company_name)).to be_present
+Then("the user {string} should belong to the company {string}") do |email, company_name|
+  expect(User.find_by!(email: email).company.name).to eq(company_name)
 end
 
-Then("the user {string} should belong to the company {string}") do |email, company_name|
-  user = User.find_by!(email: email)
-
-  expect(user.company.name).to eq(company_name)
+Then("the self-registration route is unavailable") do
+  expect do
+    Rails.application.routes.recognize_path("/users/sign_up", method: :get)
+  end.to raise_error(ActionController::RoutingError)
 end

@@ -1,9 +1,7 @@
 
 Rails.application.routes.draw do
   # Authentication
-  devise_for :users, controllers: {
-    registrations: "users/registrations"
-  }
+  devise_for :users, skip: [ :registrations ]
 
   # Root dashboard
   root "maintenance_tickets#index"
@@ -14,8 +12,10 @@ Rails.application.routes.draw do
     resources :preventive_maintenance_schedules, only: %i[index new create]
   end
 
-  # User management (manager functionality)
-  resources :users, only: %i[new create], path: "manage_users"
+  # User management
+  resources :users, only: %i[new create], path: "manage_users" do
+    patch :role, on: :member, action: :update_role
+  end
 
   get "/manage_users", to: "users#index", as: :manage_users
 
