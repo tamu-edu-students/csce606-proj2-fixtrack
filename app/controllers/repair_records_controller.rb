@@ -11,6 +11,12 @@ class RepairRecordsController < ApplicationController
     @maintenance_ticket = MaintenanceTicket
       .where(assigned_technician: current_user)
       .find(params[:maintenance_ticket_id])
+    unless MaintenanceTicket::TECHNICIAN_EDITABLE_STATUSES.include?(@maintenance_ticket.status)
+      redirect_to maintenance_ticket_path(@maintenance_ticket),
+                  alert: "Repair records can only be added while the ticket is assigned or in progress."
+      return
+    end
+
     @repair_record = @maintenance_ticket.repair_records.build(repair_record_params)
     @repair_record.technician = current_user
 
@@ -44,6 +50,10 @@ class RepairRecordsController < ApplicationController
     return unless prepare_repair_record_modification
 
     @repair_record = @maintenance_ticket.repair_records.find(params[:id])
+    redirect_to maintenance_ticket_path(
+      @maintenance_ticket,
+      edit_repair_record_id: @repair_record.id
+    )
   end
 
   def update
@@ -54,14 +64,12 @@ class RepairRecordsController < ApplicationController
     if @repair_record.update(repair_record_params)
       redirect_to maintenance_ticket_path(@maintenance_ticket),
                   flash: { repair_record_update: "Repair record updated." }
-    elsif params[:panel_edit] == "true"
-      @ticket_action_partials = [ "repair_record_form" ]
-      @new_repair_record = @maintenance_ticket.repair_records.build
-      @repair_records_order = params[:repair_records_order] == "desc" ? "desc" : "asc"
-      @active_repair_panel_id = @repair_record.id
-      render "maintenance_tickets/show", status: :unprocessable_entity
     else
-      render :edit, status: :unprocessable_entity
+      @ticket_action_partials = [ "repair_record_form" ]
+      @repair_records_order = params[:repair_records_order] == "desc" ? "desc" : "asc"
+      @show_all_repair_records = params[:show_all_repair_records] == "true"
+      @expand_repair_records = params[:expand_repair_records] == "true"
+      render "maintenance_tickets/show", status: :unprocessable_entity
     end
   end
 
@@ -92,7 +100,7 @@ class RepairRecordsController < ApplicationController
       .where(assigned_technician: current_user)
       .find(params[:maintenance_ticket_id])
 
-    return true if %w[assigned in_progress].include?(@maintenance_ticket.status)
+    return true if MaintenanceTicket::TECHNICIAN_EDITABLE_STATUSES.include?(@maintenance_ticket.status)
 
     redirect_to maintenance_ticket_path(@maintenance_ticket),
                 alert: "Repair records can only be changed while the ticket is assigned or in progress."

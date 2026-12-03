@@ -115,6 +115,11 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.ticket-details__metadata-stack {
+  display: grid;
+  gap: 0.5rem;
+}
+
 .ticket-details__metadata-item {
   display: flex;
   flex-wrap: wrap;
@@ -146,6 +151,7 @@
 }
 
 .ticket-equipment-panel__list dt,
+.ticket-details__assignee dt,
 .ticket-details__metadata-row--secondary dt {
   font-weight: 600;
 }
@@ -155,8 +161,137 @@
   overflow-wrap: anywhere;
 }
 
+.equipment-ticket-history {
+  margin: 1.5rem 0;
+}
+
+.equipment-ticket-history h2 {
+  margin: 0 0 1rem;
+}
+
+.equipment-ticket-history__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.equipment-ticket-history__item {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  overflow-wrap: anywhere;
+}
+
+.equipment-ticket-history__ticket-link {
+  font-weight: 600;
+}
+
+.equipment-ticket-history__status {
+  margin-left: 0.5rem;
+  color: #4b5563;
+  font-size: 0.875rem;
+}
+
+.equipment-ticket-history__repair-summary {
+  margin: 0.35rem 0 0;
+  overflow-wrap: anywhere;
+  font-size: 0.925rem;
+}
+
+.equipment-ticket-history__repair-overflow,
+.equipment-ticket-history__empty-repairs {
+  color: #4b5563;
+  font-size: 0.875rem;
+}
+
+.equipment-ticket-history__repair-overflow {
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  margin: 0.35rem 0 0;
+}
+
+.equipment-ticket-history__empty-repairs {
+  margin: 0.35rem 0 0;
+}
+
+.equipment-ticket-history__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.equipment-ticket-history__table th,
+.equipment-ticket-history__table td {
+  padding: 0.5rem 1rem 0.5rem 0;
+  border: 0;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.equipment-ticket-history__repair-toggle {
+  margin-left: 0.35rem;
+  color: #0759a5;
+  font-weight: normal;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.equipment-ticket-history__ticket-toggle {
+  margin-left: 0.35rem;
+  color: #0759a5;
+  font-weight: normal;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.equipment-ticket-history__repair-toggle:hover {
+  color: #003e75;
+}
+
+.equipment-ticket-history__ticket-toggle:hover {
+  color: #003e75;
+}
+
+.equipment-ticket-history__repair-toggle:focus-visible,
+.equipment-ticket-history__ticket-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.equipment-ticket-history__ticket-toggle:hover {
+  background: #f0f7ff;
+}
+
+.equipment-ticket-history__repair-toggle:focus-visible,
+.equipment-ticket-history__ticket-toggle:focus-visible,
+.equipment-ticket-history__repair-details summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.equipment-ticket-history__repair-details summary {
+  cursor: pointer;
+  color: #0759a5;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.equipment-ticket-history__repairs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.equipment-ticket-history__repairs li + li {
+  margin-top: 0.25rem;
+}
+
 .ticket-details__issue {
   margin-top: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid #e5e7eb;
 }
 
 .ticket-details__issue p {
@@ -164,19 +299,10 @@
   overflow-wrap: anywhere;
 }
 
-.ticket-details__last-updated {
-  display: grid;
-  margin: 1rem 0 0;
-  font-size: 0.875rem;
-}
-
-.ticket-details__last-updated dt {
-  font-weight: normal;
-}
-
-.ticket-details__last-updated dd {
-  margin: 0;
-  overflow-wrap: anywhere;
+.ticket-status-update__last-updated {
+  margin: 0.75rem 0 0;
+  color: #6b7280;
+  font-size: 0.75rem;
 }
 
 .ticket-message {
@@ -205,6 +331,7 @@
 }
 
 .ticket-repair-panel label,
+.ticket-technician-assignment label,
 .ticket-priority-update label {
   display: block;
   margin-bottom: 0.25rem;
@@ -213,17 +340,19 @@
 .ticket-repair-panel textarea,
 .ticket-repair-panel input[type="text"],
 .ticket-status-update select,
+.ticket-technician-assignment select,
 .ticket-priority-update select {
   box-sizing: border-box;
   width: 100%;
-  height: var(--ticket-control-height);
   margin-bottom: 1rem;
   padding: 0.5rem;
 }
 
 .ticket-repair-panel input[type="text"],
 .ticket-status-update select,
+.ticket-technician-assignment select,
 .ticket-priority-update select {
+  height: var(--ticket-control-height);
   font-family: inherit;
   font-size: inherit;
   font-weight: normal;
@@ -239,6 +368,22 @@
   font-weight: normal;
 }
 
+.ticket-status-update__closure-confirmation {
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  border-left: 0.25rem solid #b54708;
+  background: #fffaeb;
+  color: #7a2e0e;
+}
+
+.ticket-status-update__closure-confirmation p {
+  margin: 0 0 0.5rem;
+}
+
+.ticket-status-update__closure-confirmation label {
+  margin-left: 0.35rem;
+}
+
 .ticket-status-update__confirmation {
   margin: 0 0 1rem;
   padding: 0.75rem;
@@ -251,6 +396,16 @@
   margin: 0;
 }
 
+.equipment-open-tickets table,
+.equipment-open-tickets caption {
+  text-align: left;
+}
+
+.equipment-open-tickets th,
+.equipment-open-tickets td {
+  text-align: left;
+}
+
 .ticket-repair-history__table {
   width: 100%;
   border-collapse: collapse;
@@ -258,23 +413,31 @@
 }
 
 .ticket-repair-history__repair-column {
-  width: 70%;
+  width: 50%;
 }
 
 .ticket-repair-history__recorded-column {
-  width: 30%;
+  width: 25%;
+}
+
+.ticket-repair-history__technician-column {
+  width: 25%;
 }
 
 .ticket-repair-history__repair-column--with-actions {
-  width: 52%;
+  width: 42%;
 }
 
 .ticket-repair-history__recorded-column--with-actions {
-  width: 26%;
+  width: 22%;
+}
+
+.ticket-repair-history__technician-column--with-actions {
+  width: 18%;
 }
 
 .ticket-repair-history__actions-column {
-  width: 22%;
+  width: 18%;
 }
 
 .ticket-repair-history__table th,
@@ -298,18 +461,6 @@
   overflow-wrap: anywhere;
 }
 
-.ticket-repair-history__table tbody tr[aria-current="true"] {
-  background: #eef6ff;
-}
-
-.ticket-repair-history__editing-indicator {
-  display: inline-block;
-  margin: 0.25rem 0 0 0.5rem;
-  color: #0759a5;
-  font-size: 0.875em;
-  font-weight: 600;
-}
-
 .ticket-repair-history__summary:hover {
   color: #003e75;
 }
@@ -321,16 +472,19 @@
 
 .ticket-repair-history__toggle {
   margin-left: 0.5rem;
-  padding: 0.25rem 0.4rem;
-  border: 1px solid #0759a5;
-  border-radius: 0.25rem;
-  background: #fff;
   color: #0759a5;
-  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .ticket-repair-history__toggle:hover {
-  background: #f0f7ff;
+  color: #003e75;
+}
+
+.ticket-repair-history__toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .ticket-repair-history__show-all {
@@ -347,16 +501,40 @@
   background: #f0f7ff;
 }
 
-.ticket-repair-history__action-links,
-.ticket-repair-history__delete-confirmation {
+.ticket-repair-history__action-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
 }
 
+.ticket-repair-history__actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.ticket-repair-history__delete-confirmation p {
+  margin: 0.35rem 0;
+}
+
+.ticket-repair-history__delete-confirmation > summary {
+  list-style: none;
+}
+
+.ticket-repair-history__delete-confirmation > summary::-webkit-details-marker {
+  display: none;
+}
+
 .ticket-repair-history__delete-form {
   margin: 0;
+}
+
+.ticket-repair-history__delete-form button {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .ticket-repair-history [hidden] {
@@ -389,14 +567,15 @@
   color: #741414;
 }
 
-.ticket-repair-panel [hidden] {
-  display: none;
+.ticket-repair-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.ticket-repair-history__cancel {
-  margin-top: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  cursor: pointer;
+.ticket-repair-form__actions form {
+  margin: 0;
 }
 
 @media (max-width: 48rem) {
@@ -429,24 +608,28 @@
     order: 1;
   }
 
-  .ticket-status-update {
+  .ticket-equipment-panel {
     order: 2;
   }
 
-  .ticket-repair-history {
+  .ticket-status-update {
     order: 3;
   }
 
-  .ticket-repair-panel {
+  .ticket-repair-history {
     order: 4;
   }
 
-  .ticket-side-panels > :not(.ticket-status-update):not(.ticket-repair-panel) {
+  .ticket-repair-panel {
     order: 5;
   }
 
-  .ticket-show-content > :not(.ticket-details):not(.ticket-repair-history) {
+  .ticket-side-panels > :not(.ticket-status-update):not(.ticket-repair-panel) {
     order: 6;
+  }
+
+  .ticket-show-content > :not(.ticket-details):not(.ticket-equipment-panel):not(.ticket-repair-history) {
+    order: 7;
   }
 
   .ticket-side-panels {

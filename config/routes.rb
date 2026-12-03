@@ -7,24 +7,24 @@ Rails.application.routes.draw do
   end
 
   # Authentication
-  devise_for :users, controllers: {
-    registrations: "users/registrations",
-    sessions: "users/sessions"
-  }
-
-  # Inertia example
-  get "inertia-example", to: "inertia_example#index"
+  devise_for :users, skip: [ :registrations ]
 
   # Root page
   root "home#index"
+  get "home/index", to: "home#index"
 
   # Equipment management
   resources :equipment do
     get :confirm_destroy, on: :member
+    resources :preventive_maintenance_schedules, only: %i[index new create]
   end
 
   # User management
-  resources :users, path: "manage_users", only: %i[index new create]
+  resources :users, only: %i[new create], path: "manage_users" do
+    patch :role, on: :member, action: :update_role
+  end
+
+  get "/manage_users", to: "users#index", as: :manage_users
 
   # Maintenance tickets
   resources :maintenance_tickets,
@@ -33,10 +33,19 @@ Rails.application.routes.draw do
     patch :priority, on: :member,
                      to: "maintenance_tickets#update_priority"
 
+    # Issue #22: Keep verification separate from the existing status workflow.
+    patch :verify, on: :member,
+                   to: "ticket_reviews#verify"
+
+    patch :reopen, on: :member,
+                   to: "ticket_reviews#reopen"
+
+    patch :assignment, on: :member,
+                       to: "maintenance_tickets#update_assignment"
+
     resources :repair_records,
               only: %i[create edit update destroy]
   end
-
   # Manager-specific functionality
   namespace :manager do
     resources :maintenance_tickets, only: :index

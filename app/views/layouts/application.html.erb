@@ -7,6 +7,7 @@
     <meta charset="utf-8">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%= yield :head %>
 
     <!-- Bootstrap CSS -->
     <link
@@ -19,10 +20,15 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     >
+    <%= stylesheet_link_tag :app %>
+    <%= javascript_importmap_tags %>
   </head>
 
   <body>
     <%= render "shared/navbar" %>
+    <% flash.each do |type, message| %>
+      <p class="flash <%= type %>" role="<%= type == "alert" ? "alert" : "status" %>"><%= message %></p>
+    <% end %>
     <%= yield %>
   </body>
 </html>

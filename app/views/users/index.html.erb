@@ -45,6 +45,9 @@
               <th class="py-3 text-muted small">EMAIL</th>
               <th class="py-3 text-muted small">ROLE</th>
               <th class="py-3 text-muted small">DATE JOINED</th>
+              <% if current_user.admin? %>
+                <th class="py-3 text-muted small">Change role</th>
+              <% end %>
             </tr>
           </thead>
 
@@ -97,6 +100,15 @@
                 <td class="py-3 text-muted">
                   <%= user.created_at.strftime("%b %d, %Y") %>
                 </td>
+                <% if current_user.admin? %>
+                  <td class="py-3">
+                    <%= form_with model: user, url: role_user_path(user), method: :patch do |f| %>
+                      <%= f.label :role, "Role for #{user.name}", class: "visually-hidden" %>
+                      <%= f.select :role, User::ROLES.map { |role| [role.humanize, role] } %>
+                      <%= f.submit "Update role", class: "btn btn-outline-primary btn-sm" %>
+                    <% end %>
+                  </td>
+                <% end %>
               </tr>
             <% end %>
           </tbody>

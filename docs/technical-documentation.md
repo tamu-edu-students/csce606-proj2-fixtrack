@@ -63,11 +63,36 @@ bundle exec rspec
 Document migrations, seed data, and reset procedures here as the data model
 evolves.
 
+### User-field migration compatibility
+
+The company and role fields belong to `AddCompanyToUsers` and
+`AddRoleToUsers`, respectively. The initial Devise migration must not also
+create them. The later migrations accept those fields when already present
+in a database created with the older Devise migration, preserving existing
+accounts, password hashes, company assignments, and role values.
+
+`AddRoleToUsers` removes the old database default and permits null values to
+match the committed schema; the User model still validates roles and assigns
+Reporter to new users without an explicit role. Company membership remains
+optional after `AllowUsersWithoutCompany`.
+
+If setup previously stopped at a duplicate `company_id` or `role` field,
+update to the repaired migration files and rerun `bundle exec rails db:migrate`
+for the affected environment. Do not delete the database or manually mark
+migrations complete. Already-completed migrations are not rerun by this repair.
+
+Run `bundle exec ruby script/check_user_migrations.rb` to check both migration
+paths in temporary databases, including preservation of an existing account.
+
 ## Deployment
 
-> **TODO:** Document the production host, required environment variables,
-> database provisioning, asset preparation, deployment command, health check,
-> and rollback procedure.
+Production uses PostgreSQL through `DATABASE_URL`; local development and tests
+continue to use SQLite. For Heroku, attach Heroku Postgres and configure
+`FIXTRACK_ADMIN_EMAIL` and `FIXTRACK_ADMIN_PASSWORD` before the first deploy.
+The Procfile release process runs `db:migrate` and `db:seed` on each release;
+the seed creates the initial Admin only when one does not already exist. See
+[Admin provisioning](admin-provisioning.md#heroku-first-deployment) for the
+first-login steps.
 
 ## Architecture References
 

@@ -1,4 +1,5 @@
 <% status_options = MaintenanceTicket.status_options_for(current_user, ticket) %>
+<% confirm_closure = local_assigns.fetch(:confirm_closure, false) %>
 
 <section class="ticket-panel ticket-status-update" aria-labelledby="ticket-status-update-title">
   <h2 id="ticket-status-update-title">Status</h2>
@@ -22,14 +23,30 @@
     <%= form_with url: update_maintenance_ticket_status_path(ticket), method: :patch do %>
       <%= select_tag :status,
                      options_for_select(status_options.map { |status| [status.humanize, status] },
-                                        ticket.status),
+                                        confirm_closure ? "closed" : ticket.status),
                      prompt: "Choose a status",
                      aria: { label: "Choose a status" } %>
+      <% if status_options.include?("closed") %>
+        <div class="ticket-status-update__closure-confirmation"
+             role="group"
+             aria-label="Confirm ticket closure"
+             data-closure-confirmation
+             <%= "hidden" unless confirm_closure %>>
+          <p>Closing this ticket cannot be undone.</p>
+          <%= check_box_tag :confirm_closure, "1" %>
+          <%= label_tag :confirm_closure, "I understand and confirm closing this ticket." %>
+        </div>
+      <% end %>
       <%= submit_tag "Update status" %>
     <% end %>
-  <% elsif current_user&.role == "reporter" && ticket.reporter_id != current_user.id %>
-    <p class="ticket-status-update__current-status"><%= ticket.status.to_s.humanize %></p>
   <% else %>
-    <p>Status changes aren't available for your account.</p>
+    <p class="ticket-status-update__current-status"><%= ticket.status.to_s.humanize %></p>
   <% end %>
+
+  <p class="ticket-status-update__last-updated">
+    Last updated:
+    <time datetime="<%= ticket.updated_at&.iso8601 %>">
+      <%= ticket.updated_at&.strftime("%m/%d/%y %I:%M %p") %>
+    </time>
+  </p>
 </section>

@@ -1,3 +1,10 @@
 <% if manager_ticket_queue_access? %>
-  <%= link_to "Ticket queue", manager_maintenance_tickets_path %>
+  <li class="nav-item">
+    <%= link_to "Ticket queue", manager_maintenance_tickets_path, class: "nav-link" %>
+  </li>
+<% end %>
+<% if user_management_access? %>
+  <li class="nav-item">
+    <%= link_to "Company Users", manage_users_path, class: "nav-link" %>
+  </li>
 <% end %>

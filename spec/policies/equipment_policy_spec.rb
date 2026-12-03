@@ -8,7 +8,7 @@ RSpec.describe EquipmentPolicy do
   let(:user) { Struct.new(:role) { def manager? = role == "manager" }.new(role) }
 
   describe "read access" do
-    [ "manager", "technician", "reporter" ].each do |role_name|
+    [ "admin", "manager", "technician", "reporter" ].each do |role_name|
       context "with a #{role_name}" do
         let(:role) { role_name }
 
@@ -40,7 +40,7 @@ RSpec.describe EquipmentPolicy do
       end
     end
 
-    [ "technician", "reporter" ].each do |role_name|
+    [ "admin", "technician", "reporter" ].each do |role_name|
       context "with a #{role_name}" do
         let(:role) { role_name }
 

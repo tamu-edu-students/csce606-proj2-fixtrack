@@ -1,17 +1,12 @@
 <% heading = local_assigns.fetch(:heading, "Add a Repair") %>
 <% submit_label = local_assigns.fetch(:submit_label, "Submit") %>
 <% heading_id = local_assigns.fetch(:heading_id, "repair-record-form-title") %>
-<% form_namespace = local_assigns[:form_namespace] %>
-<% panel_edit = local_assigns.fetch(:panel_edit, false) %>
-<% add_form = local_assigns.fetch(:add_form, false) %>
-<% form_data = add_form ? { repair_add_form: true, repair_ticket_id: ticket.id } : {} %>
+<% form_id = dom_id(repair_record, :repair_record_form) %>
 <h2 id="<%= heading_id %>"><%= heading %></h2>
 
 <%= form_with model: [ticket, repair_record],
-              namespace: form_namespace,
-              data: form_data do |form| %>
-  <%= hidden_field_tag :panel_edit, "true" if panel_edit %>
-
+              id: form_id,
+              local: true do |form| %>
   <% if repair_record.errors.any? %>
     <p class="ticket-message ticket-message--error ticket-message--panel"
        role="alert"
@@ -30,6 +25,11 @@
     <%= form.label :description, "Repair notes" %>
     <%= form.text_area :description, rows: 4 %>
   </div>
-
-  <%= form.submit submit_label %>
 <% end %>
+
+<div class="ticket-repair-form__actions">
+  <%= button_tag submit_label, type: "submit", form: form_id %>
+  <% if local_assigns[:cancel_path].present? %>
+    <%= button_to "Cancel", local_assigns[:cancel_path], method: :get %>
+  <% end %>
+</div>

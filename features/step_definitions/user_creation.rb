@@ -16,7 +16,7 @@ end
 
 Given("I am on the user creation page") do
   visit new_user_path
-  expect(page).to have_content("Add Team Member")
+  expect(page).to have_css('form[action="/manage_users"]')
 end
 
 When("I select {string} with {string}") do |field, value|
@@ -41,9 +41,9 @@ When("the manager creates a technician with email {string}") do |email|
   fill_in "Email", with: email
   fill_in "Password", with: "password123"
   fill_in "Password confirmation", with: "password123"
-  select "Technician", from: "role"
+  select "Technician", from: "User Type"
 
-  click_button "Add Team Member"
+  click_button "Create User"
 
   expect(page).to have_content("Technician created successfully")
 end
@@ -69,5 +69,5 @@ Given("a reporter with email {string} exists") do |email|
 end
 
 When("I visit the Team Members page") do
-  visit users_path
+  visit manage_users_path
 end

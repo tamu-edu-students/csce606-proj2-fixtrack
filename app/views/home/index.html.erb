@@ -26,12 +26,16 @@
             <% if user_signed_in? %>
               <%= link_to "Go to Dashboard", maintenance_tickets_path,
                   class: "btn btn-primary btn-lg px-4" %>
+              <% if user_management_access? %>
+                <%= link_to "Team Members", manage_users_path,
+                    class: "btn btn-outline-secondary btn-lg px-4" %>
+              <% end %>
             <% else %>
-              <%= link_to "Get Started", new_user_registration_path,
-                  class: "btn btn-primary btn-lg px-4" %>
-
               <%= link_to "Log in", new_user_session_path,
                   class: "btn btn-outline-secondary btn-lg px-4" %>
+              <span class="align-self-center text-secondary">
+                Ask your administrator for an account.
+              </span>
             <% end %>
           </div>
 

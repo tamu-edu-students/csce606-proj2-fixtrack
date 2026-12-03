@@ -9,20 +9,22 @@
                       maintenance_tickets_path,
                       class: "nav-link" %>
         </li>
-
-        <% if current_user.role == "manager" %>
-          <li class="nav-item">
-            <%= link_to "Team Members",
-                        users_path,
-                        class: "nav-link" %>
-          </li>
-        <% end %>
+        <li class="nav-item">
+          <%= link_to "Equipment", equipment_index_path, class: "nav-link" %>
+        </li>
+        <li class="nav-item">
+          <%= link_to "Report a problem", new_maintenance_ticket_path, class: "nav-link" %>
+        </li>
+        <%= render "shared/navigation" %>
       <% end %>
     </ul>
 
     <div class="d-flex align-items-center gap-3">
       <% if user_signed_in? %>
-        <span class="text-light"><%= current_user.name %></span>
+        <span class="text-light">
+          Signed in as <strong><%= current_user.name %></strong>
+          (<%= current_user.role.humanize %>)
+        </span>
 
         <%= button_to "Log Out",
                       destroy_user_session_path,
@@ -33,9 +35,7 @@
                     new_user_session_path,
                     class: "btn btn-outline-light btn-sm" %>
 
-        <%= link_to "Get Started",
-                    new_user_registration_path,
-                    class: "btn btn-primary btn-sm" %>
+        <span class="text-light">Ask your administrator for an account</span>
       <% end %>
     </div>
   </div>
