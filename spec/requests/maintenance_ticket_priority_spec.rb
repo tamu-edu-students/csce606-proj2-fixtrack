@@ -1,6 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Ticket priority updates", type: :request do
+  let(:company) { Company.create!(name: "Ticket priority test") }
   let(:manager) { create_user("manager") }
   let(:reporter) { create_user("reporter") }
   let(:technician) { create_user("technician") }
@@ -16,7 +17,7 @@ RSpec.describe "Ticket priority updates", type: :request do
 
   def create_user(role)
     User.create!(name: role.humanize, email: "priority-#{role}@example.com",
-                 password: "password123", role: role)
+                 password: "password123", role: role, company: company)
   end
 
   def log_in(user)

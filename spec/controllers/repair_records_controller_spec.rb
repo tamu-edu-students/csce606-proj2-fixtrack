@@ -1,12 +1,15 @@
 require "rails_helper"
 
 RSpec.describe RepairRecordsController do
+  let(:company) { Company.create!(name: "Repair records controller test") }
+
   let(:technician) do
     User.create!(
       name: "Technician",
       email: "technician@example.com",
       password: "password",
-      role: "technician"
+      role: "technician",
+      company: company
     )
   end
   let(:other_technician) do
@@ -14,7 +17,8 @@ RSpec.describe RepairRecordsController do
       name: "Other Technician",
       email: "other-technician@example.com",
       password: "password",
-      role: "technician"
+      role: "technician",
+      company: company
     )
   end
   let(:reporter) do
@@ -22,7 +26,8 @@ RSpec.describe RepairRecordsController do
       name: "Reporter",
       email: "reporter@example.com",
       password: "password",
-      role: "reporter"
+      role: "reporter",
+      company: company
     )
   end
   let(:equipment) do
@@ -308,8 +313,9 @@ RSpec.describe RepairRecordsController do
     controller = described_class.new
     controller.instance_variable_set(:@current_user_for_test, user)
     controller.define_singleton_method(:current_user) { @current_user_for_test }
-    controller.set_request!(ActionDispatch::TestRequest.create)
+    controller.set_request!(ActionController::TestRequest.create(described_class))
     controller.set_response!(ActionDispatch::TestResponse.new)
+    controller.response.request = controller.request
 
     ticket_id = ticket.id
     parameters = {

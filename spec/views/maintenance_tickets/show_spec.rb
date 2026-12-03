@@ -50,7 +50,8 @@ RSpec.describe "maintenance_tickets/show", type: :view do
         name: "Taylor Technician",
         email: "shared-ticket-technician@example.com",
         password: "password",
-        role: "technician"
+        role: "technician",
+        company: company
       )
       ticket.update!(assigned_technician: assigned_technician)
 
@@ -490,7 +491,8 @@ RSpec.describe "maintenance_tickets/show", type: :view do
         name: "Assigned Technician",
         email: "assigned-technician@example.com",
         password: "password",
-        role: "technician"
+        role: "technician",
+        company: company
       )
       view.define_singleton_method(:current_user) { signed_in_user }
 
