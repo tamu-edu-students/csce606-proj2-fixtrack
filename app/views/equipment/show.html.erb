@@ -28,19 +28,68 @@
   </dd>
 </dl>
 
-<section aria-labelledby="open-tickets-heading">
-  <h2 id="open-tickets-heading">Open tickets for this equipment</h2>
-  <% if @open_tickets.any? %>
-    <table>
+<section id="open-maintenance-tickets"
+         class="equipment-ticket-history equipment-open-tickets ticket-panel"
+         aria-labelledby="open-tickets-heading">
+  <h2 id="open-tickets-heading">Open Maintenance Tickets</h2>
+  <% if @open_maintenance_tickets.any? %>
+    <table class="equipment-ticket-history__table" id="open-maintenance-ticket-table">
       <caption>Existing problems for <%= @equipment.name %></caption>
       <thead>
-        <tr><th scope="col">Problem summary</th><th scope="col">Priority</th><th scope="col">Status</th></tr>
+        <tr>
+          <th scope="col">Tickets</th>
+          <th scope="col">Priority</th>
+          <th scope="col">
+            Repairs
+            <% if @open_maintenance_tickets.any? { |ticket| ticket.repair_records.any? } %>
+              <%= link_to(@expand_open_repairs ? "Collapse all repairs" : "Expand all repairs",
+                          equipment_path(
+                            @equipment,
+                            expand_open_repairs: ("true" unless @expand_open_repairs),
+                            expand_closed_repairs: ("true" if @expand_closed_repairs),
+                            expand_rejected_repairs: ("true" if @expand_rejected_repairs),
+                            show_all_closed_tickets: ("true" if @show_all_closed_tickets)
+                          ),
+                          class: "equipment-ticket-history__repair-toggle",
+                          aria: {
+                            controls: "open-maintenance-ticket-table",
+                            expanded: @expand_open_repairs
+                          }) %>
+            <% end %>
+          </th>
+          <th scope="col">Date Reported</th>
+          <th scope="col">Assigned Technician</th>
+          <th scope="col">Status</th>
+        </tr>
       </thead>
       <tbody>
-        <% @open_tickets.each do |ticket| %>
+        <% @open_maintenance_tickets.each do |ticket| %>
+          <% repair_records = ticket.repair_records.to_a.sort_by { |repair| [ repair.created_at, repair.id ] }.reverse %>
           <tr>
-            <td><%= ticket.title %></td>
+            <td>
+              <%= link_to "##{ticket.id} / #{ticket.title}",
+                          maintenance_ticket_path(ticket),
+                          class: "equipment-ticket-history__ticket-link" %>
+            </td>
             <td><%= ticket.priority.humanize %></td>
+            <td>
+              <% if repair_records.any? %>
+                <details id="open-ticket-repairs-<%= ticket.id %>"
+                         class="equipment-ticket-history__repair-details"
+                         <%= "open" if @expand_open_repairs %>>
+                  <summary><%= pluralize(repair_records.length, "repair") %></summary>
+                  <%= render "equipment/repair_record_summaries", repair_records: repair_records %>
+                </details>
+              <% else %>
+                <span class="equipment-ticket-history__empty-repairs">No repairs</span>
+              <% end %>
+            </td>
+            <td>
+              <time datetime="<%= ticket.created_at.iso8601 %>">
+                <%= ticket.created_at.strftime("%m/%d/%y") %>
+              </time>
+            </td>
+            <td><%= ticket.assigned_technician&.name || "Unassigned" %></td>
             <td><%= ticket.status.humanize %></td>
           </tr>
         <% end %>
@@ -52,6 +101,26 @@
   <p>Check existing problems before reporting a duplicate. You can still report an urgent problem.</p>
   <p><%= link_to "Report a problem for this equipment", new_maintenance_ticket_path(equipment_id: @equipment.id) %></p>
 </section>
+
+<%= render "maintenance_ticket_history",
+           title: "Closed Maintenance Tickets",
+           tickets: @previous_maintenance_tickets,
+           list_id: "closed-maintenance-tickets",
+           table_layout: true,
+           expand_repairs: @expand_closed_repairs,
+           expand_param: :expand_closed_repairs,
+           date_heading: "Date Closed",
+           ticket_limit: 5,
+           show_all_tickets: @show_all_closed_tickets %>
+
+<%= render "maintenance_ticket_history",
+           title: "Rejected Maintenance Tickets",
+           tickets: @rejected_maintenance_tickets,
+           list_id: "rejected-maintenance-tickets",
+           table_layout: true,
+           expand_repairs: @expand_rejected_repairs,
+           expand_param: :expand_rejected_repairs,
+           date_heading: "Date Closed" %>
 
 <p><%= link_to "All equipment", equipment_index_path %></p>
 <p><%= link_to "Preventive maintenance", equipment_preventive_maintenance_schedules_path(@equipment) %></p>

@@ -22,16 +22,26 @@ Given("equipment ticket examples exist") do
 end
 
 Then("I should see the selected equipment's outstanding ticket summaries") do
-  within("section[aria-labelledby='open-tickets-heading']") do
-    [ "Display flickers", "Probe damaged", "Calibration underway", "Awaiting verification", "High", "Submitted", "Assigned", "In progress", "Ready for verification" ].each do |text|
+  within("#open-maintenance-tickets") do
+    [
+      "Display flickers", "Probe damaged", "Calibration underway", "Awaiting verification",
+      "High", "Submitted", "Assigned", "In progress", "Ready for verification"
+    ].each do |text|
       expect(page).to have_content(text)
     end
   end
 end
 
-Then("I should not see rejected, closed, or unrelated equipment tickets") do
-  expect(page).not_to have_content("Rejected report")
-  expect(page).not_to have_content("Completed repair")
+Then("rejected and closed tickets should appear in their own history sections") do
+  within("#rejected-maintenance-tickets") do
+    expect(page).to have_content("Rejected report")
+  end
+  within("#closed-maintenance-tickets") do
+    expect(page).to have_content("Completed repair")
+  end
+end
+
+Then("I should not see unrelated equipment tickets") do
   expect(page).not_to have_content("Unrelated equipment problem")
 end
 

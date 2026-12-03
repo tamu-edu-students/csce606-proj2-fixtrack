@@ -20,7 +20,21 @@ class EquipmentController < ApplicationController
 
   def show
     authorize @equipment
-    @open_tickets = @equipment.maintenance_tickets.outstanding.order(created_at: :desc, id: :desc)
+    @expand_open_repairs = params[:expand_open_repairs] == "true"
+    @expand_closed_repairs = params[:expand_closed_repairs] == "true"
+    @expand_rejected_repairs = params[:expand_rejected_repairs] == "true"
+    @show_all_closed_tickets = params[:show_all_closed_tickets] == "true"
+    tickets = MaintenanceTicket.includes(:assigned_technician, repair_records: :technician)
+                               .where(equipment_id: @equipment.id)
+                               .order(created_at: :desc, id: :desc)
+                               .to_a
+    @previous_maintenance_tickets = tickets.select { |ticket| ticket.status == "closed" }
+                                            .sort_by { |ticket| [ ticket.updated_at, ticket.id ] }
+                                            .reverse
+    @rejected_maintenance_tickets = tickets.select { |ticket| ticket.status == "rejected" }
+    @open_maintenance_tickets = tickets.select do |ticket|
+      MaintenanceTicket::OUTSTANDING_STATUSES.include?(ticket.status)
+    end
   end
 
   def new
