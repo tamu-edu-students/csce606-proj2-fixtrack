@@ -54,6 +54,13 @@ RSpec.describe "Admin bootstrap", type: :request do
     expect(User.where(role: "admin")).to be_empty
   end
 
+  it "rejects a bootstrap password shorter than Devise's minimum" do
+    ENV["FIXTRACK_ADMIN_PASSWORD"] = "short"
+
+    expect { load seed_file }.to raise_error(ArgumentError, /at least 6 characters/)
+    expect(User.where(role: "admin")).to be_empty
+  end
+
   it "does not silently promote an existing non-Admin account" do
     company = Company.create!(name: "Existing account company")
     user = User.create!(

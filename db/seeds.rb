@@ -10,6 +10,10 @@ else
 
   raise ArgumentError, "Set FIXTRACK_ADMIN_EMAIL before running db:seed." if email.blank?
   raise ArgumentError, "Set FIXTRACK_ADMIN_PASSWORD before running db:seed." if password.blank?
+  if password.length < Devise.password_length.min
+    raise ArgumentError,
+          "FIXTRACK_ADMIN_PASSWORD must be at least #{Devise.password_length.min} characters."
+  end
 
   if User.exists?(email: email)
     raise ArgumentError, "FIXTRACK_ADMIN_EMAIL already belongs to a non-Admin account."

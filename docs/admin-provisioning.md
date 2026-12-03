@@ -6,7 +6,9 @@ Technician and Reporter roles, by a Manager in their own company.
 ## Bootstrap the first Admin
 
 Before the first `bin/rails db:seed`, provide a unique Admin email and a strong
-password through environment variables. Do not commit credentials:
+password through environment variables. The password must be at least six
+characters (the current Devise minimum); use a much longer, unique password
+for production. Do not commit credentials:
 
 ```sh
 FIXTRACK_ADMIN_EMAIL=admin@example.com \
@@ -34,12 +36,15 @@ exposed in the application.
 ## Heroku first deployment
 
 Use Heroku Postgres for production; the local SQLite database is not suitable
-for a Heroku dyno's ephemeral filesystem. Before the first deploy:
+for a Heroku dyno's ephemeral filesystem. Image variants are disabled in
+production because the application does not currently use Active Storage
+attachments. Before the first deploy:
 
 1. Attach Heroku Postgres to the app so `DATABASE_URL` is configured.
 2. In the app's **Settings → Config Vars**, set `FIXTRACK_ADMIN_EMAIL` and
    `FIXTRACK_ADMIN_PASSWORD` to the initial Admin's email and a strong,
-   unique password. Do not put the password in source control.
+   unique password of at least six characters. Do not put the password in
+   source control.
 3. Deploy the application. The Procfile release process runs migrations and
    seeds the database. On a new database, seeding creates one Admin and its
    company from those config vars. Existing Admins are not recreated and their
