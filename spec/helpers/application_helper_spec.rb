@@ -6,6 +6,10 @@ require_relative "../../app/policies/manager_ticket_queue_policy"
 require_relative "../../app/policies/user_policy"
 
 RSpec.describe ApplicationHelper do
+  before do
+    stub_const("User", Class.new)
+  end
+
   let(:routes) do
     ActionDispatch::Routing::RouteSet.new.tap do |set|
       set.draw do
