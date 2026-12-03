@@ -3,6 +3,7 @@ require "action_view"
 require "action_controller"
 require_relative "../../app/helpers/application_helper"
 require_relative "../../app/policies/manager_ticket_queue_policy"
+require_relative "../../app/policies/user_policy"
 
 RSpec.describe ApplicationHelper do
   let(:routes) do
