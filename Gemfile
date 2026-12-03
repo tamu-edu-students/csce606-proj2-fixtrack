@@ -62,3 +62,5 @@ gem "database_cleaner-active_record", "~> 2.2", group: :test, require: "database
 gem "devise", "~> 5.0"
 
 gem "pundit", "~> 2.5"
+
+gem "pg", "~> 1.7", group: :production

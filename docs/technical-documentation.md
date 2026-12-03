@@ -86,9 +86,13 @@ paths in temporary databases, including preservation of an existing account.
 
 ## Deployment
 
-> **TODO:** Document the production host, required environment variables,
-> database provisioning, asset preparation, deployment command, health check,
-> and rollback procedure.
+Production uses PostgreSQL through `DATABASE_URL`; local development and tests
+continue to use SQLite. For Heroku, attach Heroku Postgres and configure
+`FIXTRACK_ADMIN_EMAIL` and `FIXTRACK_ADMIN_PASSWORD` before the first deploy.
+The Procfile release process runs `db:migrate` and `db:seed` on each release;
+the seed creates the initial Admin only when one does not already exist. See
+[Admin provisioning](admin-provisioning.md#heroku-first-deployment) for the
+first-login steps.
 
 ## Architecture References
 
