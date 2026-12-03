@@ -41,26 +41,68 @@ RSpec.describe "Ticket technician assignment", type: :request do
     session
   end
 
-  def expect_ticket_visibility(session, visible:, history_only: false)
+  def expect_ticket_visibility(session, visible:)
     session.get maintenance_tickets_path
     expect(session.response).to have_http_status(:ok)
     links = Nokogiri::HTML(session.response.body).css("tbody a").map { |link| link["href"] }
     expect(links.include?(maintenance_ticket_path(ticket))).to eq(visible)
     session.get maintenance_ticket_path(ticket)
-    expect(session.response).to have_http_status(visible || history_only ? :ok : :not_found)
-    if visible || history_only
-      html = Nokogiri::HTML(session.response.body)
-      expect(html.at_css(".ticket-details__assignee dd").text).to eq(ticket.reload.assigned_technician&.name || "Unassigned")
-      if history_only
-        expect(html.at_css("form[data-repair-add-form]")).to be_nil
-        expect(html.at_css("[data-repair-record-edit]")).to be_nil
-        expect(html.at_css("[data-repair-delete-start]")).to be_nil
-        expect(html.at_css(".ticket-status-update form")).to be_nil
-      else
-        expect(html.at_css("form[data-repair-add-form]")).to be_present
-      end
-      expect(html.at_css(".ticket-technician-assignment")).to be_nil
+    expect(session.response).to have_http_status(:ok)
+    html = Nokogiri::HTML(session.response.body)
+    expect(html.at_css(".ticket-details__assignee dd").text).to eq(ticket.reload.assigned_technician&.name || "Unassigned")
+    if visible
+      expect(html.at_css(".ticket-repair-panel form[method='post']")).to be_present
+    else
+      expect(html.at_css(".ticket-repair-panel form[method='post']")).to be_nil
+      expect(html.at_css(".ticket-repair-history__edit")).to be_nil
+      expect(html.at_css(".ticket-repair-history__delete-confirmation")).to be_nil
+      expect(html.at_css(".ticket-status-update form")).to be_nil
     end
+    expect(html.at_css(".ticket-technician-assignment")).to be_nil
+  end
+
+  it "shows the selected repair form in the ticket's repair panel" do
+    ticket.update!(assigned_technician: technician, status: "in_progress")
+    repair = ticket.repair_records.create!(
+      technician: technician,
+      title: "Inspection",
+      description: "Check the pump."
+    )
+    session = signed_in_session(technician)
+
+    session.get maintenance_ticket_path(ticket, edit_repair_record_id: repair.id)
+
+    expect(session.response).to have_http_status(:ok)
+    html = Nokogiri::HTML(session.response.body)
+    panel = html.at_css(".ticket-repair-panel")
+    expect(panel.at_css("h2").text).to eq("Edit a Repair")
+    expect(panel.at_css("form[method='post']")["action"])
+      .to eq(maintenance_ticket_repair_record_path(ticket, repair))
+    cancel_form = panel.at_css(".ticket-repair-form__actions form")
+    expect(cancel_form["method"]).to eq("get")
+    expect(cancel_form["action"])
+      .to eq(maintenance_ticket_path(ticket, repair_records_order: "asc"))
+  end
+
+  it "shows a server-rendered closure confirmation after a no-JavaScript closure attempt" do
+    session = signed_in_session(reporter)
+
+    session.get maintenance_ticket_path(ticket)
+    initial_html = Nokogiri::HTML(session.response.body)
+    expect(initial_html.at_css("[data-closure-confirmation]")["hidden"]).to eq("")
+
+    session.patch update_maintenance_ticket_status_path(ticket), params: { status: "closed" }
+
+    expect(session.response).to have_http_status(:found)
+    expect(Rack::Utils.parse_query(URI.parse(session.response.location).query))
+      .to eq("status" => "closed", "confirming_closure" => "true")
+
+    session.get maintenance_ticket_path(ticket, status: "closed", confirming_closure: "true")
+    expect(session.response).to have_http_status(:ok)
+    html = Nokogiri::HTML(session.response.body)
+    expect(html.at_css("select[name='status'] option[selected]")["value"]).to eq("closed")
+    expect(html.at_css("[data-closure-confirmation]")["hidden"]).to be_nil
+    expect(html.at_css("input[name='confirm_closure']")).to be_present
   end
 
   context "assignment requests" do
@@ -309,7 +351,7 @@ RSpec.describe "Ticket technician assignment", type: :request do
       end
     end
 
-    it "transfers repair editing access while preserving the author's read-only history access" do
+    it "transfers repair editing access while preserving read-only access for other technicians" do
       manager_session = signed_in_session(manager)
       original_session = signed_in_session(technician)
       replacement_session = signed_in_session(replacement)
@@ -324,7 +366,7 @@ RSpec.describe "Ticket technician assignment", type: :request do
       assign_technician(replacement.id, session: manager_session)
       expect(manager_session.response).to have_http_status(:see_other)
       expect(ticket.reload.status).to eq("in_progress")
-      expect_ticket_visibility(original_session, visible: false, history_only: true)
+      expect_ticket_visibility(original_session, visible: false)
       expect_ticket_visibility(replacement_session, visible: true)
       expect(replacement_session.response.body).to include("Inspection", "Original findings.")
       original_session.get edit_maintenance_ticket_repair_record_path(ticket, repair)
@@ -355,7 +397,7 @@ RSpec.describe "Ticket technician assignment", type: :request do
       expect(manager_session.response).to have_http_status(:see_other)
       expect(ticket.reload.assigned_technician).to be_nil
       expect(ticket.status).to eq("in_progress")
-      expect_ticket_visibility(original_session, visible: false, history_only: true)
+      expect_ticket_visibility(original_session, visible: false)
       expect(original_session.response.body).to include("Updated inspection", "Updated findings.")
       expect_ticket_visibility(replacement_session, visible: false)
       expect(ticket.repair_records.count).to eq(1)
@@ -363,7 +405,7 @@ RSpec.describe "Ticket technician assignment", type: :request do
     end
 
     %w[assigned in_progress ready_for_verification closed].each do |status|
-      it "allows an author to read #{status} history without changing persisted data or exposing it to unrelated technicians" do
+      it "allows technicians to read #{status} history without exposing editing controls" do
         ticket.update!(status: "in_progress", assigned_technician: technician)
         repair = ticket.repair_records.create!(technician: technician, title: "Inspection", description: "Original findings.")
         assign_technician(replacement.id, session: signed_in_session(manager))
@@ -372,7 +414,7 @@ RSpec.describe "Ticket technician assignment", type: :request do
         original_ticket, original_repair = ticket.attributes, repair.attributes
 
         author_session = signed_in_session(technician)
-        expect_ticket_visibility(author_session, visible: false, history_only: true)
+        expect_ticket_visibility(author_session, visible: false)
         expect(author_session.response.body).to include("Inspection", "Original findings.")
         expect(ticket.reload.attributes).to eq(original_ticket)
         expect(repair.reload.attributes).to eq(original_repair)
@@ -391,7 +433,7 @@ RSpec.describe "Ticket technician assignment", type: :request do
       expect(original_session.response).to have_http_status(:ok)
       html = Nokogiri::HTML(original_session.response.body)
       expect(html.at_css(".ticket-details__assignee dd").text).to eq(replacement.name)
-      expect(html.at_css("form[data-repair-add-form]")).to be_nil
+      expect(html.at_css(".ticket-repair-panel form[method='post']")).to be_nil
     end
   end
 end

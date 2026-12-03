@@ -21,7 +21,8 @@ RSpec.describe "Equipment open tickets", type: :request do
       get equipment_path(equipment)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Display flickers", "High", "Submitted")
+      open_tickets = Nokogiri::HTML(response.body).at_css("#open-maintenance-tickets")
+      expect(open_tickets.text).to include("Display flickers", "High", "Submitted")
     end
   end
 
@@ -36,12 +37,114 @@ RSpec.describe "Equipment open tickets", type: :request do
     sign_in user
 
     get equipment_path(equipment)
+    html = Nokogiri::HTML(response.body)
+    open_tickets = html.at_css("#open-maintenance-tickets")
 
-    expect(response.body).to include(
+    expect(open_tickets.text).to include(
       "Problem submitted", "Problem assigned", "Problem in_progress",
       "Problem ready_for_verification", "In progress", "Ready for verification"
     )
-    expect(response.body).not_to include("Rejected report", "Completed repair", "Unrelated printer problem")
+    expect(open_tickets.text).not_to include("Rejected report", "Completed repair")
+    expect(html.at_css("#rejected-maintenance-tickets").text).to include("Rejected report")
+    expect(html.at_css("#closed-maintenance-tickets").text).to include("Completed repair")
+    expect(response.body).not_to include("Unrelated printer problem")
+  end
+
+  it "shows repair counts and expands rows and all repairs without JavaScript" do
+    technician = User.create!(
+      name: "Repair Technician",
+      email: "repair-technician-equipment@example.test",
+      password: "Equipment-test-123!",
+      role: "technician",
+      company: company
+    )
+    open_ticket = ticket_for(equipment, title: "Open repair", status: "in_progress")
+    open_ticket.update!(assigned_technician: technician)
+    ticket_for(equipment, title: "Open ticket without repairs", status: "submitted")
+    closed_ticket = ticket_for(equipment, title: "Closed repair", status: "closed")
+    rejected_ticket = ticket_for(equipment, title: "Rejected repair", status: "rejected")
+    [ open_ticket, closed_ticket, rejected_ticket ].each do |ticket|
+      2.times do |index|
+        ticket.repair_records.create!(
+          technician: technician,
+          title: "Repair #{index + 1}",
+          description: "Repair notes."
+        )
+      end
+    end
+    sign_in user
+
+    get equipment_path(equipment)
+
+    expect(response).to have_http_status(:ok)
+    html = Nokogiri::HTML(response.body)
+    open_table = html.at_css("#open-maintenance-ticket-table")
+    closed_table = html.at_css("#closed-maintenance-tickets")
+    rejected_table = html.at_css("#rejected-maintenance-tickets")
+    expect(open_table.at_css("tbody details summary").text).to eq("2 repairs")
+    open_repair_row = open_table.css("tbody tr").find { |row| row.text.include?("Open repair") }
+    expect(open_repair_row.at_css("td:nth-child(5)").text).to eq(technician.name)
+    open_no_repairs_row = open_table.css("tbody tr").find { |row| row.text.include?("Open ticket without repairs") }
+    expect(open_no_repairs_row.at_css("details")).to be_nil
+    expect(open_no_repairs_row.at_css(".equipment-ticket-history__empty-repairs").text).to eq("No repairs")
+    expect(closed_table.at_css("tbody details summary").text).to eq("2 repairs")
+    expect(rejected_table.at_css("tbody details summary").text).to eq("2 repairs")
+    expect(open_table.at_css("thead").text).to include("Assigned Technician")
+    expect(closed_table.at_css("thead").text).to include("Assigned Technician")
+    expect(rejected_table.at_css("thead").text).to include("Assigned Technician")
+    expect(html.css("tbody details[open]")).to be_empty
+    expect(html.css(".equipment-ticket-history__repair-toggle").map(&:text))
+      .to eq([ "Expand all repairs", "Expand all repairs", "Expand all repairs" ])
+
+    get equipment_path(equipment, expand_open_repairs: "true")
+    html = Nokogiri::HTML(response.body)
+    expect(html.css("#open-maintenance-ticket-table tbody details[open]").size).to eq(1)
+    expect(html.css("#closed-maintenance-tickets tbody details[open]")).to be_empty
+    expect(html.css("#rejected-maintenance-tickets tbody details[open]")).to be_empty
+    expect(html.at_css("#open-maintenance-tickets .equipment-ticket-history__repair-toggle").text)
+      .to eq("Collapse all repairs")
+
+    get equipment_path(equipment, expand_closed_repairs: "true")
+    html = Nokogiri::HTML(response.body)
+    expect(html.css("#closed-maintenance-tickets tbody details[open]").size).to eq(1)
+    expect(html.css("#open-maintenance-ticket-table tbody details[open]")).to be_empty
+    expect(html.css("#rejected-maintenance-tickets tbody details[open]")).to be_empty
+
+    get equipment_path(equipment, expand_rejected_repairs: "true")
+    html = Nokogiri::HTML(response.body)
+    expect(html.css("#rejected-maintenance-tickets tbody details[open]").size).to eq(1)
+    expect(html.css("#open-maintenance-ticket-table tbody details[open]")).to be_empty
+    expect(html.css("#closed-maintenance-tickets tbody details[open]")).to be_empty
+  end
+
+  it "links reporters to history tickets reported by other users" do
+    other_reporter = User.create!(
+      name: "Other Reporter",
+      email: "other-equipment-reporter@example.test",
+      password: "Equipment-test-123!",
+      role: "reporter",
+      company: company
+    )
+    ticket = MaintenanceTicket.create!(
+      equipment: equipment,
+      reporter: other_reporter,
+      title: "Another reporter's closed ticket",
+      description: "Equipment needs attention",
+      priority: "high",
+      status: "closed"
+    )
+    sign_in user
+
+    get equipment_path(equipment)
+
+    history = Nokogiri::HTML(response.body).at_css("#closed-maintenance-tickets")
+    expect(history.text).to include("Another reporter's closed ticket")
+    expect(history.css("a").map { |link| link["href"] }).to include(maintenance_ticket_path(ticket))
+
+    get maintenance_ticket_path(ticket)
+
+    expect(response).to have_http_status(:ok)
+    expect(Nokogiri::HTML(response.body).text).to include("Another reporter's closed ticket")
   end
 
   it "shows a clear empty state with a reporting link" do

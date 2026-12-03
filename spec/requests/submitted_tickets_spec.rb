@@ -138,15 +138,41 @@ RSpec.describe "View submitted tickets", type: :request do
       expect(response.body).to include("My Detailed Ticket")
     end
 
-    it "prevents a reporter from viewing another person's ticket" do
+    it "allows a reporter to view another person's ticket details" do
       ticket = create_ticket(
-        title: "Private Ticket",
+        title: "Shared Equipment Ticket",
         reporter: other_reporter
       )
 
       get maintenance_ticket_path(ticket)
 
-      expect(response).to have_http_status(:not_found)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Shared Equipment Ticket")
+    end
+
+    it "expands and shows all repair records from server-rendered links" do
+      ticket = create_ticket(title: "Pump repair history", reporter: reporter)
+      ticket.update!(status: "in_progress", assigned_technician: technician)
+      6.times do |index|
+        ticket.repair_records.create!(
+          technician: technician,
+          title: "Repair #{index + 1}",
+          description: "Repair notes #{index + 1}."
+        )
+      end
+
+      get maintenance_ticket_path(ticket), params: {
+        repair_records_order: "desc",
+        show_all_repair_records: "true",
+        expand_repair_records: "true"
+      }
+
+      expect(response).to have_http_status(:ok)
+      history = Nokogiri::HTML(response.body).at_css(".ticket-repair-history__table")
+      expect(history.css("tbody tr").length).to eq(6)
+      expect(history.css("tbody details[open]").length).to eq(6)
+      expect(history.css("tbody tr summary").map(&:text))
+        .to eq([ "Repair 6", "Repair 5", "Repair 4", "Repair 3", "Repair 2", "Repair 1" ])
     end
   end
 

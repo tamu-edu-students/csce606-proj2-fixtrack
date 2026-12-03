@@ -10,7 +10,8 @@ Feature: View open tickets for equipment
     And equipment ticket examples exist
     When I visit the equipment details page
     Then I should see the selected equipment's outstanding ticket summaries
-    And I should not see rejected, closed, or unrelated equipment tickets
+    And rejected and closed tickets should appear in their own history sections
+    And I should not see unrelated equipment tickets
 
   Scenario: Equipment without open tickets still allows reporting
     Given I am authenticated for equipment management as a "technician"

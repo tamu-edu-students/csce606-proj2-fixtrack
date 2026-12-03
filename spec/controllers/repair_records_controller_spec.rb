@@ -1,12 +1,15 @@
 require "rails_helper"
 
 RSpec.describe RepairRecordsController do
+  let(:company) { Company.create!(name: "Repair records controller test") }
+
   let(:technician) do
     User.create!(
       name: "Technician",
       email: "technician@example.com",
       password: "password",
-      role: "technician"
+      role: "technician",
+      company: company
     )
   end
   let(:other_technician) do
@@ -14,7 +17,8 @@ RSpec.describe RepairRecordsController do
       name: "Other Technician",
       email: "other-technician@example.com",
       password: "password",
-      role: "technician"
+      role: "technician",
+      company: company
     )
   end
   let(:reporter) do
@@ -22,7 +26,8 @@ RSpec.describe RepairRecordsController do
       name: "Reporter",
       email: "reporter@example.com",
       password: "password",
-      role: "reporter"
+      role: "reporter",
+      company: company
     )
   end
   let(:equipment) do
@@ -117,6 +122,20 @@ RSpec.describe RepairRecordsController do
 
       expect { controller.create }.to raise_error(ActiveRecord::RecordNotFound)
       expect(ticket.repair_records).to be_empty
+    end
+
+    it "does not allow adding a repair record when the ticket is not editable" do
+      ticket.update!(status: "ready_for_verification")
+      controller = build_controller(
+        user: technician,
+        title: "Motor replacement",
+        description: "Replaced the motor"
+      )
+
+      expect { controller.create }.not_to change(RepairRecord, :count)
+      expect(controller.response).to be_redirect
+      expect(controller.flash[:alert])
+        .to eq("Repair records can only be added while the ticket is assigned or in progress.")
     end
 
     it "does not allow non-technicians to create repair records" do
@@ -229,7 +248,7 @@ RSpec.describe RepairRecordsController do
       expect(controller.flash[:repair_record_update]).to eq("Repair record updated.")
     end
 
-    it "loads the fallback edit page for the assigned technician" do
+    it "redirects assigned technicians to the ticket's inline edit panel" do
       controller = build_controller(
         user: technician,
         title: "",
@@ -240,6 +259,8 @@ RSpec.describe RepairRecordsController do
       controller.edit
 
       expect(controller.instance_variable_get(:@repair_record)).to eq(repair_record)
+      expect(controller.response).to be_redirect
+      expect(controller.response.location).to include("edit_repair_record_id=#{repair_record.id}")
     end
 
     it "does not allow another technician to edit the repair record" do
@@ -269,13 +290,12 @@ RSpec.describe RepairRecordsController do
       expect(repair_record.reload.title).to eq("Motor replacement")
     end
 
-    it "keeps validation errors in the repair details panel when invalid changes are submitted" do
+    it "renders the ticket page with validation errors when invalid changes are submitted" do
       controller = build_controller(
         user: technician,
-        title: "   ",
+        title: "",
         description: "",
-        record_id: repair_record.id,
-        panel_edit: true
+        record_id: repair_record.id
       )
 
       expect(controller).to receive(:render).with(
@@ -285,38 +305,17 @@ RSpec.describe RepairRecordsController do
 
       controller.update
 
-      expect(controller.instance_variable_get(:@active_repair_panel_id))
-        .to eq(repair_record.id)
-      expect(controller.instance_variable_get(:@repair_record).errors[:title]).to be_present
-      expect(controller.instance_variable_get(:@repair_record).errors).not_to be_empty
-      expect(controller.instance_variable_get(:@new_repair_record)).to be_new_record
-    end
-
-    it "renders the fallback edit page when invalid changes are submitted without JavaScript" do
-      controller = build_controller(
-        user: technician,
-        title: "",
-        description: "",
-        record_id: repair_record.id
-      )
-
-      expect(controller).to receive(:render).with(
-        :edit,
-        status: :unprocessable_entity
-      )
-
-      controller.update
-
       expect(controller.instance_variable_get(:@repair_record).errors).not_to be_empty
     end
   end
 
-  def build_controller(user:, title:, description:, record_id: nil, panel_edit: false)
+  def build_controller(user:, title:, description:, record_id: nil)
     controller = described_class.new
     controller.instance_variable_set(:@current_user_for_test, user)
     controller.define_singleton_method(:current_user) { @current_user_for_test }
-    controller.set_request!(ActionDispatch::TestRequest.create)
+    controller.set_request!(ActionController::TestRequest.create(described_class))
     controller.set_response!(ActionDispatch::TestResponse.new)
+    controller.response.request = controller.request
 
     ticket_id = ticket.id
     parameters = {
@@ -327,7 +326,6 @@ RSpec.describe RepairRecordsController do
       }
     }
     parameters[:id] = record_id if record_id
-    parameters[:panel_edit] = "true" if panel_edit
     controller.define_singleton_method(:params) do
       ActionController::Parameters.new(parameters)
     end
