@@ -35,7 +35,7 @@ Then("a user with email {string} should not exist") do |email|
   expect(User.find_by(email: email)).to be_nil
 end
 
-#user login test
+# user login test
 Given("I am on the login page") do
   visit new_user_session_path
 end
