@@ -10,7 +10,7 @@ class MaintenanceTicketsController < ApplicationController
   def index
     @maintenance_tickets = ticket_scope.order(created_at: :desc)
     @empty_state_message =
-      current_user.technician? ? "You have no tickets to work on." : "No issues have been reported."
+      current_user&.technician? ? "You have no tickets to work on." : "No issues have been reported."
   end
 
   def new
@@ -199,6 +199,7 @@ class MaintenanceTicketsController < ApplicationController
 
 
   def ticket_scope
+    return MaintenanceTicket.none unless current_user
     return MaintenanceTicket.where(reporter: current_user) if current_user.reporter?
 
     return MaintenanceTicket.all unless current_user.technician?

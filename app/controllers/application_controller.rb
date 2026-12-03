@@ -1,7 +1,7 @@
 
 class ApplicationController < ActionController::Base
   include Pundit::Authorization
-
+  before_action :authenticate_user!
   before_action :configure_permitted_parameters, if: :devise_controller?
 
   # Only allow modern browsers supporting webp images, web push, badges,

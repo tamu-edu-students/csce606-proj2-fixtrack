@@ -1,10 +1,17 @@
-
 Rails.application.routes.draw do
+  # Redirect to localhost from 127.0.0.1 to use same IP address with Vite
+  constraints(host: "127.0.0.1") do
+    get "(*path)", to: redirect { |params, req|
+      "#{req.protocol}localhost:#{req.port}/#{params[:path]}"
+    }
+  end
+
   # Authentication
   devise_for :users, skip: [ :registrations ]
 
-  # Root dashboard
-  root "maintenance_tickets#index"
+  # Root page
+  root "home#index"
+  get "home/index", to: "home#index"
 
   # Equipment management
   resources :equipment do
