@@ -25,8 +25,8 @@
         <p id="queue-status-hint" class="ticket-queue__filter-hint">Active tickets include Submitted, Assigned, and In progress.</p>
       <% end %>
 
-      <div class="ticket-queue__results">
-        <% if @tickets.empty? %>
+      <% if @tickets.empty? %>
+        <div class="ticket-queue__empty">
           <% if @queue.page > 1 %>
             <p>No tickets on this page.</p>
             <%= link_to "Back to first page", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort) %>
@@ -36,51 +36,65 @@
               <%= link_to "View all tickets", manager_maintenance_tickets_path(status: "all", sort: @queue.sort) %>
             <% end %>
           <% end %>
-        <% else %>
-          <p><%= pluralize(@tickets.length, "ticket") %> on this page.</p>
-          <div class="ticket-queue__table-wrapper" role="region" aria-label="Ticket results" tabindex="0">
-            <table>
-              <caption>Maintenance tickets</caption>
-              <thead>
+        </div>
+      <% else %>
+        <div class="ticket-queue__table-wrapper" role="region" aria-label="Ticket results" tabindex="0">
+          <table>
+            <caption class="visually-hidden">Maintenance tickets</caption>
+            <thead>
+              <tr>
+                <th scope="col">Ticket ID / Title</th>
+                <th scope="col">Equipment</th>
+                <th scope="col">Reporter</th>
+                <th scope="col">Priority</th>
+                <th scope="col">Status</th>
+                <th scope="col">Assignee</th>
+                <th scope="col">Reported</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @tickets.each do |ticket| %>
                 <tr>
-                  <th scope="col">Ticket</th>
-                  <th scope="col">Equipment</th>
-                  <th scope="col">Reporter</th>
-                  <th scope="col">Priority</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Assignee</th>
-                  <th scope="col">Reported</th>
+                  <th scope="row" class="ticket-queue__ticket">
+                    <%= link_to maintenance_ticket_path(ticket.id), class: "ticket-queue__ticket-link" do %>
+                      <span class="ticket-queue__ticket-id">#<%= ticket.id %></span>
+                      <span><%= ticket.title %></span>
+                    <% end %>
+                  </th>
+                  <td class="ticket-queue__equipment">
+                    <strong><%= ticket.equipment.name %></strong>
+                    <span class="ticket-queue__asset-id"><%= ticket.equipment.asset_identifier %></span>
+                  </td>
+                  <td><%= ticket.reporter.name %></td>
+                  <td><span class="ticket-queue__badge ticket-queue__badge--<%= ticket.priority %>"><%= ticket.priority.humanize %></span></td>
+                  <td><span class="ticket-queue__badge ticket-queue__badge--status ticket-queue__badge--<%= ticket.status %>"><%= ticket.status.humanize %></span></td>
+                  <td><%= ticket.assigned_technician&.name || "Unassigned" %></td>
+                  <td class="ticket-queue__reported"><%= time_tag ticket.created_at, format: "%b %-d, %Y" %></td>
                 </tr>
-              </thead>
-              <tbody>
-                <% @tickets.each do |ticket| %>
-                  <tr>
-                    <th scope="row"><%= link_to "##{ticket.id} — #{ticket.title}", maintenance_ticket_path(ticket.id) %></th>
-                    <td><%= ticket.equipment.name %> (<%= ticket.equipment.asset_identifier %>)</td>
-                    <td><%= ticket.reporter.name %></td>
-                    <td><%= ticket.priority.humanize %></td>
-                    <td><%= ticket.status.humanize %></td>
-                    <td><%= ticket.assigned_technician&.name || "Unassigned" %></td>
-                    <td><%= time_tag ticket.created_at, format: :long %></td>
-                  </tr>
-                <% end %>
-              </tbody>
-            </table>
-          </div>
-        <% end %>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
 
-        <% if @queue.previous_page? || @queue.next_page? %>
-          <nav class="ticket-queue__pagination" aria-label="Ticket queue pages">
-            <% if @queue.previous_page? %>
-              <%= link_to "Previous", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort, page: @queue.page - 1), rel: "prev" %>
-            <% end %>
-            <span>Page <%= @queue.page %></span>
-            <% if @queue.next_page? %>
-              <%= link_to "Next", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort, page: @queue.page + 1), rel: "next" %>
-            <% end %>
-          </nav>
-        <% end %>
-      </div>
+      <% previous_page = @queue.previous_page? %>
+      <% next_page = @queue.next_page? %>
+      <% if @tickets.any? || previous_page || next_page %>
+        <footer class="ticket-queue__footer">
+          <p><%= pluralize(@tickets.length, "ticket") %> on this page</p>
+          <% if previous_page || next_page %>
+            <nav class="ticket-queue__pagination" aria-label="Ticket queue pages">
+              <% if previous_page %>
+                <%= link_to "Previous", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort, page: @queue.page - 1), rel: "prev", class: "btn btn-outline-secondary btn-sm" %>
+              <% end %>
+              <span>Page <%= @queue.page %></span>
+              <% if next_page %>
+                <%= link_to "Next", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort, page: @queue.page + 1), rel: "next", class: "btn btn-outline-secondary btn-sm" %>
+              <% end %>
+            </nav>
+          <% end %>
+        </footer>
+      <% end %>
     </section>
   </div>
 </main>

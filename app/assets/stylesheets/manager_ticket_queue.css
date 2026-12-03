@@ -7,6 +7,7 @@ body:has(> .ticket-queue) {
 .ticket-queue {
   --queue-border: #e2e2e8;
   --queue-muted: #565762;
+  --queue-inset: clamp(1rem, 2vw, 1.5rem);
 
   flex: 1;
   padding: clamp(1rem, 3vw, 3rem);
@@ -42,7 +43,7 @@ body:has(> .ticket-queue) {
 }
 
 .ticket-queue__register-heading {
-  padding: 1.25rem clamp(1rem, 2vw, 1.5rem);
+  padding: 1.25rem var(--queue-inset);
 }
 
 .ticket-queue__register-heading h2 {
@@ -56,7 +57,7 @@ body:has(> .ticket-queue) {
   flex-wrap: wrap;
   align-items: end;
   gap: 0.5rem 0.75rem;
-  padding: 1rem clamp(1rem, 2vw, 1.5rem);
+  padding: 1rem var(--queue-inset);
   border-block: 1px solid var(--queue-border);
   background: #f8f8fa;
 }
@@ -81,8 +82,19 @@ body:has(> .ticket-queue) {
   font-size: 0.875rem;
 }
 
-.ticket-queue__results {
-  padding: 1rem clamp(1rem, 2vw, 1.5rem);
+.ticket-queue__empty {
+  padding: 2rem var(--queue-inset);
+  text-align: center;
+}
+
+.ticket-queue__empty p {
+  margin: 0;
+  color: var(--queue-muted);
+}
+
+.ticket-queue__empty a {
+  display: inline-block;
+  margin-top: 0.5rem;
 }
 
 .ticket-queue__table-wrapper {
@@ -91,27 +103,157 @@ body:has(> .ticket-queue) {
 
 .ticket-queue table {
   width: 100%;
+  min-width: 56rem;
   border-collapse: collapse;
 }
 
-.ticket-queue caption {
-  text-align: left;
-  font-weight: bold;
-  padding: 0.75rem 0;
+.ticket-queue thead {
+  background: #f5f5f8;
+  color: var(--queue-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .ticket-queue th,
 .ticket-queue td {
-  padding: 0.75rem;
-  border-bottom: 1px solid #d1d5db;
+  padding: 1rem 0.75rem;
+  border-bottom: 1px solid var(--queue-border);
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
+}
+
+.ticket-queue tr > :first-child {
+  padding-inline-start: var(--queue-inset);
+}
+
+.ticket-queue tr > :last-child {
+  padding-inline-end: var(--queue-inset);
+}
+
+.ticket-queue tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.ticket-queue__ticket {
+  width: 25%;
+  overflow-wrap: anywhere;
+}
+
+.ticket-queue__ticket-link {
+  display: block;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ticket-queue__ticket-link:hover,
+.ticket-queue__ticket-link:focus-visible {
+  text-decoration: underline;
+}
+
+.ticket-queue__table-wrapper:focus-visible,
+.ticket-queue__ticket-link:focus-visible {
+  outline: 2px solid #0a58ca;
+  outline-offset: -2px;
+}
+
+.ticket-queue__ticket-id,
+.ticket-queue__asset-id {
+  display: block;
+  color: var(--queue-muted);
+  font-size: 0.8125rem;
+}
+
+.ticket-queue__ticket-id {
+  margin-bottom: 0.25rem;
+  letter-spacing: 0.06em;
+}
+
+.ticket-queue__equipment {
+  width: 18%;
+  overflow-wrap: anywhere;
+}
+
+.ticket-queue__reported {
+  color: var(--queue-muted);
+  white-space: nowrap;
+}
+
+.ticket-queue__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--queue-badge-border, #e2e2e8);
+  border-radius: 999px;
+  background: var(--queue-badge-background, #f5f5f8);
+  color: var(--queue-badge-text, #454653);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ticket-queue__badge--status::before {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.ticket-queue__badge--high,
+.ticket-queue__badge--rejected {
+  --queue-badge-background: #fef2f2;
+  --queue-badge-border: #fecdd3;
+  --queue-badge-text: #a91137;
+}
+
+.ticket-queue__badge--medium,
+.ticket-queue__badge--in_progress {
+  --queue-badge-background: #fffbeb;
+  --queue-badge-border: #fde68a;
+  --queue-badge-text: #92400e;
+}
+
+.ticket-queue__badge--low,
+.ticket-queue__badge--ready_for_verification {
+  --queue-badge-background: #eff6ff;
+  --queue-badge-border: #bfdbfe;
+  --queue-badge-text: #1e40af;
+}
+
+.ticket-queue__badge--assigned {
+  --queue-badge-background: #f5f3ff;
+  --queue-badge-border: #ddd6fe;
+  --queue-badge-text: #5828a6;
+}
+
+.ticket-queue__badge--closed {
+  --queue-badge-background: #ecfdf5;
+  --queue-badge-border: #a7f3d0;
+  --queue-badge-text: #065f46;
+}
+
+.ticket-queue__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem var(--queue-inset);
+  border-top: 1px solid var(--queue-border);
+  color: var(--queue-muted);
+  font-size: 0.875rem;
+}
+
+.ticket-queue__footer p {
+  margin: 0;
 }
 
 .ticket-queue__pagination {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.5rem;
   align-items: center;
-  margin-top: 1rem;
 }
