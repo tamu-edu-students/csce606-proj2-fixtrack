@@ -97,6 +97,7 @@
 .ticket-details,
 .ticket-equipment-panel,
 .ticket-repair-history,
+.equipment-ticket-history,
 .ticket-status-update,
 .ticket-repair-panel,
 .ticket-technician-assignment,
@@ -110,6 +111,7 @@
 
 .ticket-status-update > h2,
 .ticket-repair-panel h2,
+.equipment-ticket-history > h2,
 .ticket-technician-assignment > h2,
 .ticket-priority-update > h2,
 .ticket-review-panel > h2 {
