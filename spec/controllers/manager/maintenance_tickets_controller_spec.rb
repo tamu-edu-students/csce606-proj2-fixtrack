@@ -66,7 +66,10 @@ RSpec.describe "Manager ticket queue controller" do
         status, _headers, body = get_queue
 
         expect(status).to eq(200)
-        expect(body).to include("Manager ticket queue", "No active tickets.")
+        html = Nokogiri::HTML(body)
+        expect(html.at_css("main h1").text).to eq("All Issues")
+        expect(html.at_css("main h2").text).to eq("Issue register")
+        expect(html.text).to include("No active tickets.")
       end
     end
   end
@@ -134,10 +137,16 @@ RSpec.describe "Manager ticket queue controller" do
     allow(query).to receive(:tickets).and_return([ ticket(technician: technician) ])
     html = document
 
-    expect(html.at_css('tbody a')["href"]).to eq("/maintenance_tickets/1")
-    expect(html.at_css('tbody').text).to include("Pump overheats", "Water pump", "PUMP-001",
-      "Jamie Reporter", "High", "In progress", "Alex Technician")
+    ticket_link = html.at_css('tbody th[scope="row"] a')
+    expect(ticket_link["href"]).to eq("/maintenance_tickets/1")
+    expect(ticket_link.text).to include("#1", "Pump overheats")
+    expect(html.at_css('tbody .ticket-queue__asset-id').text).to eq("PUMP-001")
+    expect(html.at_css('tbody .ticket-queue__badge--high').text).to eq("High")
+    expect(html.at_css('tbody .ticket-queue__badge--in_progress').text).to eq("In progress")
+    expect(html.at_css('tbody').text).to include("Water pump", "Jamie Reporter", "Alex Technician")
+    expect(html.at_css('time').text).to eq("Oct 30, 2026")
     expect(html.at_css('time')["datetime"]).to start_with("2026-10-30T12:00:00")
+    expect(html.at_css('footer.ticket-queue__footer').text).to include("1 ticket on this page")
   end
 
   it "labels tickets without an assignee as Unassigned" do
@@ -157,7 +166,7 @@ RSpec.describe "Manager ticket queue controller" do
   it "uses a GET form with selected filters and resets pagination on apply" do
     allow(query).to receive_messages(status: "closed", sort: "newest", page: 2, previous_page?: true)
     html = document
-    form = html.at_css('form')
+    form = html.at_css('form.ticket-queue__filters')
 
     expect(form["method"]).to eq("get")
     expect(form["action"]).to eq("/manager/maintenance_tickets")
@@ -170,8 +179,9 @@ RSpec.describe "Manager ticket queue controller" do
     allow(query).to receive_messages(status: "ready_for_verification", sort: "newest", page: 2,
       previous_page?: true, next_page?: true)
     html = document
-    previous_params = Rack::Utils.parse_query(URI(html.at_css('a[rel="prev"]')["href"]).query)
-    next_params = Rack::Utils.parse_query(URI(html.at_css('a[rel="next"]')["href"]).query)
+    footer = html.at_css('footer.ticket-queue__footer')
+    previous_params = Rack::Utils.parse_query(URI(footer.at_css('a[rel="prev"]')["href"]).query)
+    next_params = Rack::Utils.parse_query(URI(footer.at_css('a[rel="next"]')["href"]).query)
 
     expect(previous_params).to eq("status" => "ready_for_verification", "sort" => "newest", "page" => "1")
     expect(next_params).to eq("status" => "ready_for_verification", "sort" => "newest", "page" => "3")
