@@ -34,18 +34,7 @@ exposed in the application.
 ## Heroku first deployment
 
 Use Heroku Postgres for production; the local SQLite database is not suitable
-for a Heroku dyno's ephemeral filesystem. Vite asset compilation also requires
-the Heroku Node.js buildpack to run before the Ruby buildpack. The `app.json`
-buildpack list configures this order for newly created apps. For an existing
-Heroku app, add Node.js at index 1 and verify Ruby remains after it:
-
-```sh
-heroku buildpacks:add heroku/nodejs --index 1 --app YOUR_APP_NAME
-heroku buildpacks --app YOUR_APP_NAME
-```
-
-The `package.json` Node.js engine pins builds to the Node 26 release line.
-Before the first deploy:
+for a Heroku dyno's ephemeral filesystem. Before the first deploy:
 
 1. Attach Heroku Postgres to the app so `DATABASE_URL` is configured.
 2. In the app's **Settings → Config Vars**, set `FIXTRACK_ADMIN_EMAIL` and
