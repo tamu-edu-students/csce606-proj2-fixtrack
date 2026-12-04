@@ -95,7 +95,8 @@
 .ticket-status-update,
 .ticket-repair-panel,
 .ticket-technician-assignment,
-.ticket-priority-update {
+.ticket-priority-update,
+.ticket-review-panel {
   padding: 1.5rem;
   border-color: #edf0f5;
   border-radius: 1rem;
@@ -105,7 +106,8 @@
 .ticket-status-update > h2,
 .ticket-repair-panel h2,
 .ticket-technician-assignment > h2,
-.ticket-priority-update > h2 {
+.ticket-priority-update > h2,
+.ticket-review-panel > h2 {
   margin: 0 0 1rem;
   color: #212529;
   font-size: 1.125rem;
@@ -424,6 +426,7 @@
 }
 
 .ticket-repair-panel textarea,
+.ticket-review-panel textarea,
 .ticket-repair-panel input[type="text"],
 .ticket-status-update select,
 .ticket-technician-assignment select,
@@ -435,6 +438,7 @@
 }
 
 .ticket-repair-panel textarea,
+.ticket-review-panel textarea,
 .ticket-repair-panel input[type="text"] {
   border: 1px solid #ced4da;
   border-radius: 0.375rem;
@@ -449,7 +453,34 @@
   resize: vertical;
 }
 
+.ticket-review-panel textarea {
+  margin-bottom: 0;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.ticket-review-panel label {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.ticket-review-panel form p {
+  margin: 0 0 1rem;
+}
+
+.ticket-review-panel > p:not(.ticket-message) {
+  margin: 0 0 0.75rem;
+  color: #495057;
+}
+
+.ticket-review-panel h3 {
+  margin: 1.25rem 0 0.5rem;
+  color: #212529;
+  font-size: 1rem;
+}
+
 .ticket-repair-panel textarea:focus-visible,
+.ticket-review-panel textarea:focus-visible,
 .ticket-repair-panel input[type="text"]:focus-visible {
   outline: 2px solid #0d6efd;
   outline-offset: 1px;
@@ -496,7 +527,8 @@
 
 .ticket-status-update input[type="submit"],
 .ticket-technician-assignment input[type="submit"],
-.ticket-priority-update input[type="submit"] {
+.ticket-priority-update input[type="submit"],
+.ticket-review-panel input[type="submit"] {
   padding: 0.625rem 0.875rem;
   border: 1px solid #0d6efd;
   border-radius: 0.375rem;
@@ -509,21 +541,24 @@
 
 .ticket-status-update input[type="submit"]:hover,
 .ticket-technician-assignment input[type="submit"]:hover,
-.ticket-priority-update input[type="submit"]:hover {
+.ticket-priority-update input[type="submit"]:hover,
+.ticket-review-panel input[type="submit"]:hover {
   border-color: #0b5ed7;
   background: #0b5ed7;
 }
 
 .ticket-status-update input[type="submit"]:focus-visible,
 .ticket-technician-assignment input[type="submit"]:focus-visible,
-.ticket-priority-update input[type="submit"]:focus-visible {
+.ticket-priority-update input[type="submit"]:focus-visible,
+.ticket-review-panel input[type="submit"]:focus-visible {
   outline: 2px solid #0d6efd;
   outline-offset: 2px;
 }
 
 .ticket-status-update input[type="submit"]:disabled,
 .ticket-technician-assignment input[type="submit"]:disabled,
-.ticket-priority-update input[type="submit"]:disabled {
+.ticket-priority-update input[type="submit"]:disabled,
+.ticket-review-panel input[type="submit"]:disabled {
   opacity: 0.65;
   cursor: not-allowed;
 }
