@@ -694,17 +694,23 @@
 
 .ticket-repair-history__toggle {
   margin-left: 0.5rem;
+}
+
+.ticket-repair-history__toggle,
+.ticket-repair-history__sort-toggle {
   color: #0759a5;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
-.ticket-repair-history__toggle:hover {
+.ticket-repair-history__toggle:hover,
+.ticket-repair-history__sort-toggle:hover {
   color: #003e75;
 }
 
-.ticket-repair-history__toggle:focus-visible {
+.ticket-repair-history__toggle:focus-visible,
+.ticket-repair-history__sort-toggle:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }

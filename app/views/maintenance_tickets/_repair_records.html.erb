@@ -52,7 +52,8 @@
                           repair_records_order: next_order,
                           show_all_repair_records: ("true" if show_all_repair_records),
                           expand_repair_records: ("true" if all_repair_records_expanded)
-                        ) %>
+                        ),
+                        class: "ticket-repair-history__sort-toggle" %>
           </th>
           <th scope="col">Technician</th>
           <% if can_manage_repairs %>
