@@ -7,13 +7,17 @@
         <li class="nav-item">
           <%= link_to "Maintenance Tickets",
                       maintenance_tickets_path,
-                      class: "nav-link" %>
+                      navbar_link_options(:maintenance_tickets) %>
         </li>
         <li class="nav-item">
-          <%= link_to "Equipment", equipment_index_path, class: "nav-link" %>
+          <%= link_to "Equipment",
+                      equipment_index_path,
+                      navbar_link_options(:equipment) %>
         </li>
         <li class="nav-item">
-          <%= link_to "Report a problem", new_maintenance_ticket_path, class: "nav-link" %>
+          <%= link_to "Report a problem",
+                      new_maintenance_ticket_path,
+                      navbar_link_options(:report_problem) %>
         </li>
         <%= render "shared/navigation" %>
       <% end %>

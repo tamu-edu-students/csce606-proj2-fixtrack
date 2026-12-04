@@ -310,6 +310,7 @@ RSpec.describe "Ticket technician assignment", type: :request do
         session.get manager_maintenance_tickets_path, params: { status: "ready_for_verification" }
         expect(session.response).to have_http_status(:ok)
         html = Nokogiri::HTML(session.response.body)
+        expect(html.at_css(".navbar-nav .nav-link[aria-current='page']").text).to eq("Ticket queue")
         selected_filter = html.at_css('select[name="status"] option[selected]')
         expect(selected_filter["value"]).to eq("ready_for_verification")
         expect(selected_filter.text).to eq("Ready for Verification")

@@ -1,7 +1,7 @@
 <% if ticket.reviewable_by?(current_user) &&
       %w[ready_for_verification closed].include?(ticket.status) %>
 
-  <section class="ticket-panel" aria-label="Repair verification">
+  <section class="ticket-panel ticket-review-panel" aria-label="Repair verification">
     <h2>Repair Verification</h2>
 
     <% manager_override = ticket.manager_override_by?(current_user) %>

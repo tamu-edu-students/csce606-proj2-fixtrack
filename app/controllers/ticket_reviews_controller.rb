@@ -14,7 +14,7 @@ class TicketReviewsController < ApplicationController
   def reopen
     process_review(
       "reopened",
-      "in_progress",
+      "submitted",
       %w[ready_for_verification closed]
     )
   end

@@ -1,10 +1,14 @@
 <% if manager_ticket_queue_access? %>
   <li class="nav-item">
-    <%= link_to "Ticket queue", manager_maintenance_tickets_path, class: "nav-link" %>
+    <%= link_to "Ticket queue",
+                manager_maintenance_tickets_path,
+                navbar_link_options(:ticket_queue) %>
   </li>
 <% end %>
 <% if user_management_access? %>
   <li class="nav-item">
-    <%= link_to "Company Users", manage_users_path, class: "nav-link" %>
+    <%= link_to "Company Users",
+                manage_users_path,
+                navbar_link_options(:company_users) %>
   </li>
 <% end %>
