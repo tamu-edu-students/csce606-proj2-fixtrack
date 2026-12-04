@@ -1,3 +1,11 @@
-<h1>Add equipment</h1>
-<%= render "form", equipment: @equipment %>
-<p><%= link_to "Cancel", equipment_index_path %></p>
+<main class="equipment-workspace" aria-labelledby="equipment-title">
+  <div class="equipment-workspace__content equipment-workspace__content--form">
+    <%= link_to "Back to equipment", equipment_index_path, class: "equipment-back-link" %>
+    <header class="equipment-heading">
+      <div><h1 id="equipment-title">Add equipment</h1><p>Register an asset so your team can report and track maintenance.</p></div>
+    </header>
+    <section class="equipment-card equipment-card--padded" aria-label="Equipment information">
+      <%= render "form", equipment: @equipment %>
+    </section>
+  </div>
+</main>
