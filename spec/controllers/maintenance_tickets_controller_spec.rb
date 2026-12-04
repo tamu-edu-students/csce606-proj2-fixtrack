@@ -31,6 +31,14 @@ RSpec.describe MaintenanceTicketsController do
   let(:self_reported_ticket) do
     create_ticket("Self-reported ticket", nil, status: "submitted", reporter_user: technician)
   end
+  let(:self_reported_ready_for_verification_ticket) do
+    create_ticket("Self-reported ready ticket", technician,
+                  status: "ready_for_verification", reporter_user: technician)
+  end
+  let(:self_reported_closed_ticket) do
+    create_ticket("Self-reported closed ticket", technician,
+                  status: "closed", reporter_user: technician)
+  end
   let(:maintenance_tickets_controller) { described_class.new }
 
   before do
@@ -39,18 +47,29 @@ RSpec.describe MaintenanceTicketsController do
   end
 
   describe "#index" do
-    it "lists only assigned tickets in technician-editable statuses" do
+    it "lists assigned editable tickets and all tickets reported by the technician" do
+      maintenance_tickets_controller.define_singleton_method(:params) do
+        ActionController::Parameters.new(status_filter: "all")
+      end
       assigned_ticket
       in_progress_ticket
       submitted_ticket
       closed_ticket
       other_technician_ticket
       self_reported_ticket
+      self_reported_ready_for_verification_ticket
+      self_reported_closed_ticket
 
       maintenance_tickets_controller.index
 
       expect(maintenance_tickets_controller.instance_variable_get(:@maintenance_tickets))
-        .to contain_exactly(assigned_ticket, in_progress_ticket)
+        .to contain_exactly(
+          assigned_ticket,
+          in_progress_ticket,
+          self_reported_ticket,
+          self_reported_ready_for_verification_ticket,
+          self_reported_closed_ticket
+        )
     end
   end
 

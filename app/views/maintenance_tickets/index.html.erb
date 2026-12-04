@@ -1,33 +1,53 @@
-<h1>Issues</h1>
+<main class="maintenance-ticket-list" aria-label="Maintenance tickets">
 
-<% if @maintenance_tickets.empty? %>
-  <p><%= @empty_state_message %></p>
-<% else %>
-  <table>
-    <caption>Reported equipment issues</caption>
-    <thead>
-      <tr>
-        <th scope="col">Title</th>
-        <th scope="col">Assigned to</th>
-        <th scope="col">Equipment</th>
-        <th scope="col">Priority</th>
-        <th scope="col">Status</th>
-        <th scope="col">Reported by</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @maintenance_tickets.each do |ticket| %>
-        <tr>
-          <td><%= link_to ticket.title, maintenance_ticket_path(ticket) %></td>
-          <td><%= ticket.assigned_technician&.name || "Unassigned" %></td>
-          <td><%= ticket.equipment.name %></td>
-          <td><%= ticket.priority.humanize %></td>
-          <td><%= ticket.status.humanize %></td>
-          <td><%= ticket.reporter.name %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% end %>
+  <% status_filter_options = [["All except closed", "not_closed"], ["All statuses", "all"]] +
+                              MaintenanceTicket::STATUSES.map { |status| [status.humanize, status] } %>
+  <%= form_with url: maintenance_tickets_path, method: :get, class: "maintenance-ticket-list__filters" do %>
+    <div>
+      <%= label_tag :status_filter, "Filter by status" %>
+      <%= select_tag :status_filter, options_for_select(status_filter_options, @status_filter) %>
+    </div>
+    <%= hidden_field_tag :sort, @sort if @sort.present? %>
+    <%= hidden_field_tag :direction, @direction if @sort.present? %>
+    <%= submit_tag "Apply filter" %>
+  <% end %>
 
-<p><%= link_to "Report an equipment problem", new_maintenance_ticket_path %></p>
+  <% if @maintenance_tickets.empty? %>
+    <p><%= @empty_state_message %></p>
+  <% else %>
+    <div class="maintenance-ticket-list__table-wrapper"
+         role="region"
+         aria-label="Maintenance ticket results"
+         tabindex="0">
+      <table>
+        <caption>Reported equipment issues</caption>
+        <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <%= maintenance_ticket_sort_header("assigned_to", "Assigned to") %>
+            <%= maintenance_ticket_sort_header("equipment", "Equipment") %>
+            <%= maintenance_ticket_sort_header("priority", "Priority") %>
+            <%= maintenance_ticket_sort_header("status", "Status") %>
+            <%= maintenance_ticket_sort_header("reported_by", "Reported by") %>
+            <%= maintenance_ticket_sort_header("date_reported", "Date reported") %>
+          </tr>
+        </thead>
+        <tbody>
+          <% @maintenance_tickets.each do |ticket| %>
+            <tr>
+              <td><%= link_to ticket.title, maintenance_ticket_path(ticket) %></td>
+              <td><%= ticket.assigned_technician&.name || "Unassigned" %></td>
+              <td><%= ticket.equipment.name %></td>
+              <td><%= ticket.priority.humanize %></td>
+              <td><%= ticket.status.humanize %></td>
+              <td><%= ticket.reporter.name %></td>
+              <td><%= time_tag ticket.created_at.to_date, format: :long %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+
+  <p><%= link_to "Report an equipment problem", new_maintenance_ticket_path %></p>
+</main>

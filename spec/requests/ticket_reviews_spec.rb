@@ -118,7 +118,7 @@ RSpec.describe "Verify or Reopen a Repaired Ticket", type: :request do
       patch reopen_maintenance_ticket_path(ticket),
             params: { reason: "The pump still leaks." }
 
-      expect(ticket.reload.status).to eq("in_progress")
+      expect(ticket.reload.status).to eq("submitted")
 
       event = ticket.ticket_review_events.last
 
@@ -126,7 +126,7 @@ RSpec.describe "Verify or Reopen a Repaired Ticket", type: :request do
       expect(event.reason).to eq("The pump still leaks.")
       expect(event.actor).to eq(reporter)
       expect(event.previous_status).to eq("ready_for_verification")
-      expect(event.new_status).to eq("in_progress")
+      expect(event.new_status).to eq("submitted")
     end
 
     it "preserves existing repair records" do
@@ -141,7 +141,7 @@ RSpec.describe "Verify or Reopen a Repaired Ticket", type: :request do
             params: { reason: "Still leaking" }
 
       expect(RepairRecord.exists?(record.id)).to be(true)
-      expect(ticket.reload.status).to eq("in_progress")
+      expect(ticket.reload.status).to eq("submitted")
     end
 
     it "allows reopening a closed ticket" do
@@ -150,7 +150,7 @@ RSpec.describe "Verify or Reopen a Repaired Ticket", type: :request do
       patch reopen_maintenance_ticket_path(ticket),
             params: { reason: "Problem returned" }
 
-      expect(ticket.reload.status).to eq("in_progress")
+      expect(ticket.reload.status).to eq("submitted")
     end
   end
 

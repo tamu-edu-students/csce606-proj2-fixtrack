@@ -1,4 +1,7 @@
 class MaintenanceTicketsController < ApplicationController
+  SORT_OPTIONS = %w[assigned_to date_reported equipment priority reported_by status].freeze
+  SORT_DIRECTIONS = %w[asc desc].freeze
+  STATUS_FILTER_OPTIONS = (%w[not_closed all] + MaintenanceTicket::STATUSES).freeze
   STATUSES_BEFORE_REPAIR = MaintenanceTicket::STATUSES_BEFORE_REPAIR
   TICKET_ACTION_PARTIALS = {
     "technician" => %w[repair_record_form].freeze
@@ -8,7 +11,11 @@ class MaintenanceTicketsController < ApplicationController
   helper_method :status_options_for
 
   def index
-    @maintenance_tickets = ticket_scope.order(created_at: :desc)
+    @sort = SORT_OPTIONS.include?(params[:sort]) ? params[:sort] : nil
+    @direction = SORT_DIRECTIONS.include?(params[:direction]) ? params[:direction] : "asc"
+    @status_filter =
+      STATUS_FILTER_OPTIONS.include?(params[:status_filter]) ? params[:status_filter] : "not_closed"
+    @maintenance_tickets = filter_ticket_scope(sorted_ticket_scope(ticket_scope))
     @empty_state_message =
       current_user&.technician? ? "You have no tickets to work on." : "No issues have been reported."
   end
@@ -209,10 +216,69 @@ class MaintenanceTicketsController < ApplicationController
 
 
   def technician_ticket_scope
-    MaintenanceTicket.where(
+    assigned_tickets = MaintenanceTicket.where(
       assigned_technician: current_user,
       status: MaintenanceTicket::TECHNICIAN_EDITABLE_STATUSES
     )
+    reported_tickets = MaintenanceTicket.where(reporter: current_user)
+
+    assigned_tickets.or(reported_tickets)
+  end
+
+  def sorted_ticket_scope(scope)
+    table = MaintenanceTicket.arel_table
+
+    case @sort
+    when "assigned_to"
+      assigned_name = User.arel_table[:name]
+      assigned_name_order = @direction == "desc" ? assigned_name.desc : assigned_name.asc
+      unassigned_order = Arel::Nodes::Case.new
+        .when(table[:assigned_technician_id].eq(nil)).then(1)
+        .else(0)
+
+      scope.left_joins(:assigned_technician)
+        .order(unassigned_order.asc, assigned_name_order, table[:created_at].desc, table[:id].desc)
+    when "equipment"
+      equipment_name = Equipment.arel_table[:name]
+      equipment_name_order = @direction == "desc" ? equipment_name.desc : equipment_name.asc
+
+      scope.joins(:equipment)
+        .order(equipment_name_order, table[:created_at].desc, table[:id].desc)
+    when "date_reported"
+      reported_at_order = @direction == "desc" ? table[:created_at].desc : table[:created_at].asc
+
+      scope.order(reported_at_order, table[:id].desc)
+    when "priority"
+      priority_order = Arel::Nodes::Case.new(table[:priority])
+        .when("high").then(0)
+        .when("medium").then(1)
+        .when("low").then(2)
+        .else(3)
+      priority_order = @direction == "desc" ? priority_order.desc : priority_order.asc
+
+      scope.order(priority_order, table[:created_at].desc, table[:id].desc)
+    when "reported_by"
+      reporter_name = User.arel_table[:name]
+      reporter_name_order = @direction == "desc" ? reporter_name.desc : reporter_name.asc
+
+      scope.left_joins(:reporter)
+        .order(reporter_name_order, table[:created_at].desc, table[:id].desc)
+    when "status"
+      scope.order(status: @direction.to_sym, created_at: :desc, id: :desc)
+    else
+      scope.order(created_at: :desc, id: :desc)
+    end
+  end
+
+  def filter_ticket_scope(scope)
+    case @status_filter
+    when "all"
+      scope
+    when "not_closed"
+      scope.where.not(status: "closed")
+    else
+      scope.where(status: @status_filter)
+    end
   end
 
   def ticket_params
