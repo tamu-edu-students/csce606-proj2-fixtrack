@@ -36,6 +36,9 @@ RSpec.describe "Users", type: :request do
         get new_user_path
         expect(response).to have_http_status(:success)
         expect(response.body).to include("Company Users")
+        expect(Nokogiri::HTML(response.body)
+          .at_css(".navbar-nav .nav-link[aria-current='page']").text)
+          .to eq("Company Users")
     end
 
     it "displays the user creation form" do

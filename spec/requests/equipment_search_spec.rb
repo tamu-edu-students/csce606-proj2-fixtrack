@@ -18,6 +18,7 @@ RSpec.describe "Equipment search", type: :request do
 
       expect(response).to have_http_status(:ok)
       html = Nokogiri::HTML(response.body)
+      expect(html.at_css(".navbar-nav .nav-link[aria-current='page']").text).to eq("Equipment")
       expect(html.css("tbody tr").length).to eq(1)
       expect(html.at_css("tbody tr").text).to include("Oscilloscope", "LAB-015", "Lab A", "Available")
       expect(html.at_css("tbody a")["href"]).to eq(equipment_path(equipment))

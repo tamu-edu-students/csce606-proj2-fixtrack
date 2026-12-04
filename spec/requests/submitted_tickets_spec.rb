@@ -74,6 +74,18 @@ RSpec.describe "View submitted tickets", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("My Water Pump Issue")
       expect(response.body).not_to include("Someone Else's Issue")
+      expect(Nokogiri::HTML(response.body)
+        .at_css(".navbar-nav .nav-link[aria-current='page']").text)
+        .to eq("Maintenance Tickets")
+    end
+
+    it "marks Report a problem as the current tab on the report form" do
+      get new_maintenance_ticket_path
+
+      expect(response).to have_http_status(:ok)
+      active_tab = Nokogiri::HTML(response.body)
+        .at_css(".navbar-nav .nav-link[aria-current='page']")
+      expect(active_tab.text).to eq("Report a problem")
     end
 
     it "shows equipment, title, priority, status, and assignee" do
