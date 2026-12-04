@@ -1,77 +1,98 @@
-# User Guide
+# FixTrack User Guide
 
-## Equipment management
+FixTrack keeps equipment details, problem reports, technician work, and repair
+history together. This guide describes the implemented workflows.
 
-See [Equipment management](equipment-management.md) for the draft CRUD workflow,
-permissions, proposed statuses and authentication integration requirements.
-This feature remains a development draft until its dependencies are integrated.
+## Accounts and Roles
 
-> **Status:** Placeholder. Add screenshots and verified workflows after the
-> corresponding features are implemented.
+There is no public sign-up page. Ask an Admin or Manager in your company to
+create your account, then sign in at `/users/sign_in`.
 
-## What Is FixTrack?
+| Role | Main capabilities |
+| --- | --- |
+| Admin | Create company users and assign roles; manage ticket assignments and priorities. |
+| Manager | Manage equipment and preventive-maintenance schedules; review tickets, set priority, assign technicians, and perform review overrides for the company. |
+| Technician | View assigned active work, update repair progress, and create or maintain repair records for assigned tickets. |
+| Reporter | Report equipment problems, follow submitted tickets, and verify or reopen completed repairs. |
 
-FixTrack centralizes equipment records and the maintenance process from
-problem report through repair completion.
+The navigation bar provides links to **Maintenance Tickets**, **Equipment**,
+and **Report a problem**. Additional links appear for roles that can use those
+features.
 
-## Roles
+## Find Equipment and Its History
 
-### Admin
+1. Select **Equipment**.
+2. Search by equipment name or asset identifier, or browse the equipment list.
+3. Select an equipment name to view its location, status, description,
+   manufacture date, specifications, open tickets, and repair history.
+4. Use **Preventive maintenance** to see scheduled tasks and due dates.
 
-The first Admin account is bootstrapped by an operator using the environment
-variables documented in [Admin provisioning](admin-provisioning.md). Sign in
-with that account to provision the people who will use FixTrack:
+Managers can select **Add equipment** to create a record or **Edit equipment**
+to change one. Required fields are name, asset identifier, location, and status;
+asset identifiers must be unique. Available equipment statuses are **Available**,
+**Under Maintenance**, and **Out of Service**.
 
-1. Sign in with the initial Admin account.
-2. Create users and assign each person the appropriate role.
+Managers can schedule a preventive-maintenance task from the equipment page.
+Each schedule is a task with one future due date; schedules do not automatically
+repeat. Equipment with linked tickets or schedules cannot be removed.
 
-Admins can provision Admins, Managers, Technicians, and Reporters.
+## Report an Equipment Problem
 
-### Manager
+1. Select **Report a problem** or use **Report a problem for this equipment**
+   from an equipment page.
+2. Choose the equipment, enter a problem title and description, and select a
+   priority (**Low**, **Medium**, or **High**).
+3. Select **Submit Problem Report**.
 
-Your workflow is to coordinate equipment maintenance:
+The report is created in **Submitted** status and associated with your account.
+On the equipment page, check the open-ticket list before reporting a possible
+duplicate; urgent reports can still be submitted.
 
-1. Manage the equipment records.
-2. Review newly reported tickets.
-3. Assign each ticket to a Technician.
-4. Monitor ticket progress and repair history.
+## Manage and Complete a Ticket
+
+### Manager or Admin
+
+1. Open **Ticket queue** or **Maintenance Tickets** and choose a ticket.
+2. Review the report and equipment details. Update its priority if needed.
+3. Assign an eligible Technician. Assigning a submitted ticket moves it to
+   **Assigned**.
+4. Monitor the ticket and its repair records until it is ready for verification.
+
+Managers can assign and set priorities; Admins can also manage assignments and
+priorities. Only Managers manage equipment and preventive-maintenance schedules.
 
 ### Technician
 
-Your workflow is to complete assigned repairs:
+1. Open **Maintenance Tickets** and select an assigned ticket.
+2. Update the status as work progresses.
+3. Add a repair title and notes to document work. Adding a repair record moves
+   the ticket into **In Progress**.
+4. When the repair is ready for the Reporter to check, set the status to
+   **Ready for Verification**.
 
-1. View the tickets assigned to you.
-2. Update the ticket while working.
-3. Record the repair work.
-4. Send the repaired ticket to the Reporter for verification.
+Technicians can edit or delete their repair records only while the ticket is
+**Assigned** or **In Progress**.
 
 ### Reporter
 
-Your workflow is to report and verify equipment problems:
+1. Open your ticket from **Maintenance Tickets** to follow its status and repair
+   details.
+2. When it is **Ready for Verification**, choose **Verify and Close Ticket** if
+   the problem is fixed.
+3. If more work is needed, choose **Reopen Ticket** and provide a reason. The
+   ticket returns to **In Progress**.
 
-1. Find the equipment and open a ticket describing the problem.
-2. View the progress of your submitted ticket.
-3. Review the repair after the Technician sends it back.
-4. Mark the ticket closed if the problem is fixed, or reopen it with a
-   reason if more work is needed.
-
-## Overall Ticket Flow
-
-`Reporter opens ticket` → `Manager assigns Technician` →
-`Technician completes repair` → `Reporter verifies or reopens`
-
-## Validation and Permissions
-
-Required fields should display a clear validation message when omitted.
-Unauthorized actions should be rejected and should not modify data.
-
-> **TODO:** Add the actual sign-in, equipment, ticket, assignment, and repair
-> screens with screenshots and field-level instructions.
+You can also resubmit a rejected report. Closing an unrepaired ticket requires
+an explicit confirmation and cannot be undone through the normal workflow.
+Where applicable, a Manager in your company can review or reopen a ticket with
+a required reason.
 
 ## Troubleshooting
 
-| Problem | Example next step |
+| Issue | What to do |
 | --- | --- |
-| Cannot sign in | Verify credentials and confirm the account exists. |
-| Cannot edit equipment | Confirm the account has the manager role. |
-| Ticket is missing | Check the equipment and ticket filters. |
+| You cannot sign in | Confirm the account was created for you and use the registered email address. Ask your Admin or Manager to check the account. |
+| You do not see a ticket | The list is role-specific: Reporters see their reports, and Technicians see assigned active tickets. Ask a Manager to check the assignment. |
+| An action is unavailable or forbidden | Confirm that your account has the role required for the action. |
+| Equipment removal is rejected | Check that the equipment has no linked tickets or preventive-maintenance schedules. |
+| A form shows validation errors | Correct the fields identified in the message and submit again. |

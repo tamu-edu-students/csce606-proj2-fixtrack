@@ -333,7 +333,9 @@ The application will use:
 • A relational database
 • Server-rendered HTML
 • Production cloud hosting
-Cloud platform: [TEAM TO DECIDE]. The exact approved cloud platform will be selected by the team before implementation based on course compatibility and deployment requirements.
+The initial proposal left the cloud platform undecided. The implemented
+production deployment uses Heroku with Heroku Postgres, and the connected app
+automatically deploys changes from the `main` branch.
 Each completed Increment will be deployed to the production environment.
 The application will remain functional with JavaScript disabled and will use semantic HTML and accessible forms/navigation to target WCAG Level AA requirements.
 Risks and Mitigations

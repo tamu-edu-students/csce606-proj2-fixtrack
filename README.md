@@ -5,6 +5,8 @@ engineering teams, laboratories, workshops, and maintenance organizations. It
 centralizes equipment records, maintenance tickets, technician assignments,
 ticket status, and repair history in one application.
 
+Try the [live FixTrack application](https://fixtrack-9806d998500d.herokuapp.com/).
+
 ## Product Goal
 
 FixTrack helps a maintenance team track equipment problems from initial report
@@ -35,8 +37,8 @@ by:
 This is a Ruby on Rails application.
 
 See the [technical documentation](docs/technical-documentation.md) for
-prerequisites, database setup, tests, quality checks, and deployment
-instructions.
+prerequisites, fresh-clone setup, database setup, tests, quality checks, and
+production deployment status.
 
 ## Documentation
 
@@ -52,7 +54,6 @@ Project documentation is maintained in [`docs/`](docs/):
 - [Sprint backlog planning](docs/sprint-backlog-planning.md)
 - [Scrum meeting log](docs/scrum-meeting-log.md)
 - [Sprint retrospective](docs/sprint1-retrospective.md)
-- [Architecture Decision Records](docs/adr)
 
 The live product backlog, sprint backlog, and burndown are maintained in
 [GitHub Projects](https://github.com/orgs/tamu-edu-students/projects/205).
