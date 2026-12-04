@@ -1,16 +1,20 @@
 module ApplicationHelper
   def navbar_link_options(tab)
+    current_controller = controller
+    current_controller_path = current_controller&.controller_path
+    current_action_name = current_controller&.action_name
+
     active = case tab
     when :maintenance_tickets
-      controller_path == "maintenance_tickets" && !%w[new create].include?(action_name)
+      current_controller_path == "maintenance_tickets" && !%w[new create].include?(current_action_name)
     when :equipment
-      %w[equipment preventive_maintenance_schedules].include?(controller_path)
+      %w[equipment preventive_maintenance_schedules].include?(current_controller_path)
     when :report_problem
-      controller_path == "maintenance_tickets" && %w[new create].include?(action_name)
+      current_controller_path == "maintenance_tickets" && %w[new create].include?(current_action_name)
     when :ticket_queue
-      controller_path == "manager/maintenance_tickets"
+      current_controller_path == "manager/maintenance_tickets"
     when :company_users
-      controller_path == "users"
+      current_controller_path == "users"
     else
       false
     end
