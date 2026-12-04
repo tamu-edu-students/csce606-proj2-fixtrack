@@ -92,7 +92,8 @@
 .ticket-details,
 .ticket-equipment-panel,
 .ticket-repair-history,
-.ticket-status-update {
+.ticket-status-update,
+.ticket-repair-panel {
   padding: 1.5rem;
   border-color: #edf0f5;
   border-radius: 1rem;
@@ -102,9 +103,6 @@
 .ticket-status-update > h2,
 .ticket-repair-panel h2 {
   margin: 0 0 1rem;
-}
-
-.ticket-status-update > h2 {
   color: #212529;
   font-size: 1.125rem;
 }
@@ -432,6 +430,27 @@
   padding: 0.5rem;
 }
 
+.ticket-repair-panel textarea,
+.ticket-repair-panel input[type="text"] {
+  border: 1px solid #ced4da;
+  border-radius: 0.375rem;
+  background-color: #fff;
+  color: #212529;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.ticket-repair-panel textarea {
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.ticket-repair-panel textarea:focus-visible,
+.ticket-repair-panel input[type="text"]:focus-visible {
+  outline: 2px solid #0d6efd;
+  outline-offset: 1px;
+}
+
 .ticket-repair-panel input[type="text"],
 .ticket-status-update select,
 .ticket-technician-assignment select,
@@ -717,6 +736,41 @@
 
 .ticket-repair-form__actions form {
   margin: 0;
+}
+
+.ticket-repair-form__actions > button,
+.ticket-repair-form__actions form button {
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #0d6efd;
+  border-radius: 0.375rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ticket-repair-form__actions > button {
+  background: #0d6efd;
+  color: #fff;
+}
+
+.ticket-repair-form__actions > button:hover {
+  border-color: #0b5ed7;
+  background: #0b5ed7;
+}
+
+.ticket-repair-form__actions form button {
+  background: #fff;
+  color: #0d6efd;
+}
+
+.ticket-repair-form__actions form button:hover {
+  background: #eaf1ff;
+}
+
+.ticket-repair-form__actions > button:focus-visible,
+.ticket-repair-form__actions form button:focus-visible {
+  outline: 2px solid #0d6efd;
+  outline-offset: 2px;
 }
 
 @media (max-width: 48rem) {
