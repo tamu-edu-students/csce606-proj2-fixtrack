@@ -1,6 +1,7 @@
-<%= form_with model: equipment, url: equipment.persisted? ? equipment_path(equipment) : equipment_index_path, local: true, data: { turbo: false } do |form| %>
+<%= form_with model: equipment, url: equipment.persisted? ? equipment_path(equipment) : equipment_index_path, local: true, class: "equipment-form", data: { turbo: false } do |form| %>
+  <p class="equipment-form__hint">Name, asset identifier, location, and status are required.</p>
   <% if equipment.errors.any? %>
-    <div role="alert">
+    <div role="alert" class="equipment-validation">
       <p>Please correct the following errors:</p>
       <ul>
         <% equipment.errors.full_messages.each do |message| %>
@@ -10,9 +11,10 @@
     </div>
   <% end %>
 
+  <div class="equipment-form__grid">
   <% [ :name, :asset_identifier, :description, :location, :status ].each do |field| %>
     <% invalid = equipment.errors[field].any? %>
-    <p>
+    <div class="equipment-field<%= " equipment-field--wide" if field == :description %>">
       <%= form.label field %>
       <% options = { required: field != :description, aria: { invalid: invalid, describedby: invalid ? "#{field}_errors" : nil } } %>
 
@@ -25,20 +27,24 @@
       <% end %>
 
       <% if invalid %>
-        <span id="<%= field %>_errors"><%= equipment.errors.full_messages_for(field).to_sentence %></span>
+        <span id="<%= field %>_errors" class="equipment-field__error"><%= equipment.errors.full_messages_for(field).to_sentence %></span>
       <% end %>
-    </p>
+    </div>
   <% end %>
 
-  <p>
+  <div class="equipment-field">
     <%= form.label :manufacture_date, "Manufacture date (optional)" %>
     <%= form.date_field :manufacture_date %>
-  </p>
+  </div>
 
-  <p>
+  <div class="equipment-field equipment-field--wide">
     <%= form.label :specifications, "Specifications (optional)" %>
     <%= form.text_area :specifications, rows: 5 %>
-  </p>
+  </div>
+  </div>
 
-  <%= form.submit equipment.persisted? ? "Save changes" : "Create equipment" %>
+  <div class="equipment-form__actions">
+    <%= form.submit equipment.persisted? ? "Save changes" : "Create equipment", class: "btn btn-primary" %>
+    <%= link_to "Cancel", equipment.persisted? ? equipment_path(equipment) : equipment_index_path, class: "btn btn-outline-secondary" %>
+  </div>
 <% end %>

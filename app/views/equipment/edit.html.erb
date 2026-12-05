@@ -1,3 +1,11 @@
-<h1>Edit equipment</h1>
-<%= render "form", equipment: @equipment %>
-<p><%= link_to "Cancel", equipment_path(@equipment) %></p>
+<main class="equipment-workspace" aria-labelledby="equipment-title">
+  <div class="equipment-workspace__content equipment-workspace__content--form">
+    <%= link_to "Back to equipment record", equipment_path(@equipment), class: "equipment-back-link" %>
+    <header class="equipment-heading">
+      <div><h1 id="equipment-title">Edit equipment</h1><p>Update the information for <%= @equipment.name %> · <%= @equipment.asset_identifier %>.</p></div>
+    </header>
+    <section class="equipment-card equipment-card--padded" aria-label="Equipment information">
+      <%= render "form", equipment: @equipment %>
+    </section>
+  </div>
+</main>

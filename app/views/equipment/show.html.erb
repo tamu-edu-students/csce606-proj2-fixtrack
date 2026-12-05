@@ -1,8 +1,21 @@
-<h1><%= @equipment.name %></h1>
-
-<%= render "messages" %>
-
-<dl>
+<main class="equipment-workspace" aria-labelledby="equipment-title">
+  <div class="equipment-workspace__content">
+    <%= link_to "All equipment", equipment_index_path, class: "equipment-back-link" %>
+    <header class="equipment-heading">
+      <div>
+        <h1 id="equipment-title"><%= @equipment.name %></h1>
+        <p>Asset identifier: <%= @equipment.asset_identifier %></p>
+      </div>
+      <div class="equipment-heading__actions">
+        <%= link_to "Preventive maintenance", equipment_preventive_maintenance_schedules_path(@equipment), class: "btn btn-outline-primary" %>
+        <% if EquipmentPolicy.new(current_user, @equipment).update? %>
+          <%= link_to "Edit equipment", edit_equipment_path(@equipment), class: "btn btn-primary" %>
+        <% end %>
+      </div>
+    </header>
+    <section class="equipment-card equipment-card--padded" aria-labelledby="equipment-information-title">
+      <h2 id="equipment-information-title">Equipment information</h2>
+<dl class="equipment-details">
   <dt>Asset identifier</dt>
   <dd><%= @equipment.asset_identifier %></dd>
 
@@ -13,7 +26,7 @@
   <dd><%= @equipment.location %></dd>
 
   <dt>Status</dt>
-  <dd><%= @equipment.status %></dd>
+  <dd><span class="equipment-status equipment-status--<%= @equipment.status.parameterize %>"><%= @equipment.status %></span></dd>
 
   <dt>Manufacture date</dt>
   <dd><%= @equipment.manufacture_date&.iso8601 || "Not provided." %></dd>
@@ -27,6 +40,7 @@
     <% end %>
   </dd>
 </dl>
+    </section>
 
 <section id="open-maintenance-tickets"
          class="equipment-ticket-history equipment-open-tickets ticket-panel"
@@ -122,10 +136,10 @@
            expand_param: :expand_rejected_repairs,
            date_heading: "Date Closed" %>
 
-<p><%= link_to "All equipment", equipment_index_path %></p>
-<p><%= link_to "Preventive maintenance", equipment_preventive_maintenance_schedules_path(@equipment) %></p>
-
 <% if EquipmentPolicy.new(current_user, @equipment).update? %>
-  <p><%= link_to "Edit equipment", edit_equipment_path(@equipment) %></p>
-  <p><%= link_to "Remove equipment", confirm_destroy_equipment_path(@equipment) %></p>
+  <footer class="equipment-record-footer">
+    <%= link_to "Remove equipment", confirm_destroy_equipment_path(@equipment), class: "btn btn-outline-danger" %>
+  </footer>
 <% end %>
+  </div>
+</main>

@@ -1,33 +1,56 @@
-<h1>Equipment</h1>
-<%= render "messages" %>
-<%= form_with url: equipment_index_path, method: :get, local: true, role: "search" do |form| %>
-  <%= form.label :q, "Search equipment" %>
-  <%= form.search_field :q, value: @query, placeholder: "Name or asset identifier" %>
-  <%= form.submit "Search" %>
-  <%= link_to "Clear search", equipment_index_path %>
-<% end %>
-<% if EquipmentPolicy.new(current_user, Equipment).create? %>
-  <p><%= link_to "Add equipment", new_equipment_path %></p>
-<% end %>
-<% if @equipment.empty? %>
-  <% if @query.present? %>
-    <p role="status">No equipment matches your search.</p>
-  <% else %>
-    <p>No equipment has been registered.</p>
-  <% end %>
-<% else %>
-  <table>
-    <caption>Registered equipment and current status</caption>
-    <thead><tr><th scope="col">Name</th><th scope="col">Asset identifier</th><th scope="col">Location</th><th scope="col">Status</th></tr></thead>
-    <tbody>
-      <% @equipment.each do |item| %>
-        <tr>
-          <td><%= link_to item.name, equipment_path(item) %></td>
-          <td><%= item.asset_identifier %></td>
-          <td><%= item.location %></td>
-          <td><%= item.status %></td>
-        </tr>
+<main class="equipment-workspace" aria-labelledby="equipment-title">
+  <div class="equipment-workspace__content">
+    <header class="equipment-heading">
+      <div>
+        <h1 id="equipment-title">Equipment</h1>
+        <p>Find an asset, check its status, and review its maintenance work.</p>
+      </div>
+      <% if EquipmentPolicy.new(current_user, Equipment).create? %>
+        <%= link_to "Add equipment", new_equipment_path, class: "btn btn-primary" %>
       <% end %>
-    </tbody>
-  </table>
-<% end %>
+    </header>
+    <section class="equipment-card" aria-labelledby="equipment-register-title">
+      <header class="equipment-card__heading">
+        <h2 id="equipment-register-title">Equipment register</h2>
+        <p><%= pluralize(@equipment.size, "equipment record") %><%= " matching your search" if @query.present? %></p>
+      </header>
+      <%= form_with url: equipment_index_path, method: :get, local: true, role: "search", class: "equipment-search" do |form| %>
+        <div class="equipment-search__field">
+          <%= form.label :q, "Search equipment" %>
+          <%= form.search_field :q, value: @query, placeholder: "Name or asset identifier", aria: { describedby: "equipment-search-hint" } %>
+        </div>
+        <%= form.submit "Search", class: "btn btn-primary" %>
+        <%= link_to "Clear search", equipment_index_path, class: "btn btn-outline-secondary" %>
+        <p id="equipment-search-hint">Search all or part of an equipment name or asset identifier.</p>
+      <% end %>
+      <% if @equipment.empty? %>
+        <div class="equipment-empty">
+          <% if @query.present? %>
+            <p role="status">No equipment matches your search.</p>
+            <span>Try a different name or asset identifier, or clear your search.</span>
+          <% else %>
+            <p>No equipment has been registered.</p>
+            <span>Registered equipment will appear here.</span>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="equipment-table-scroll" role="region" aria-label="Equipment results" tabindex="0">
+          <table class="equipment-table">
+            <caption class="visually-hidden">Registered equipment and current status</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Asset identifier</th><th scope="col">Location</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              <% @equipment.each do |item| %>
+                <tr>
+                  <td><%= link_to item.name, equipment_path(item), class: "equipment-record-link" %></td>
+                  <td class="equipment-asset-id"><%= item.asset_identifier %></td>
+                  <td><%= item.location %></td>
+                  <td><span class="equipment-status equipment-status--<%= item.status.parameterize %>"><%= item.status %></span></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
+    </section>
+  </div>
+</main>

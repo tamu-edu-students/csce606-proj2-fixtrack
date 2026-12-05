@@ -1,5 +1,14 @@
-<h1>Remove equipment</h1>
-<p>Are you sure you want to remove <strong><%= @equipment.name %></strong> (<%= @equipment.asset_identifier %>)?</p>
-<p>This action cannot be undone.</p>
-<%= button_to "Confirm removal", equipment_path(@equipment), method: :delete, data: { turbo: false } %>
-<p><%= link_to "Cancel", equipment_path(@equipment) %></p>
+<main class="equipment-workspace" aria-labelledby="equipment-title">
+  <div class="equipment-workspace__content equipment-workspace__content--form">
+    <%= link_to "Back to equipment record", equipment_path(@equipment), class: "equipment-back-link" %>
+    <header class="equipment-heading"><h1 id="equipment-title">Remove equipment</h1></header>
+    <section class="equipment-card equipment-card--padded equipment-removal" aria-label="Confirm equipment removal">
+      <p>Are you sure you want to remove <strong><%= @equipment.name %></strong> (<%= @equipment.asset_identifier %>)?</p>
+      <p class="equipment-removal__warning">This action cannot be undone.</p>
+      <div class="equipment-form__actions">
+        <%= button_to "Confirm removal", equipment_path(@equipment), method: :delete, class: "btn btn-danger", data: { turbo: false } %>
+        <%= link_to "Cancel", equipment_path(@equipment), class: "btn btn-outline-secondary" %>
+      </div>
+    </section>
+  </div>
+</main>
