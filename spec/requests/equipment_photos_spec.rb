@@ -61,7 +61,8 @@ RSpec.describe "Equipment photos and identification", type: :request do
   end
 
   it "does not allow read-only users to change photos or identification" do
-    user.update!(role: "technician")
+    technician = User.create!(name: "Photo technician", email: "photo-tech@example.test", password: "Equipment-test-123!", role: "technician", company: company)
+    sign_in technician
     patch equipment_path(equipment), params: { equipment: { photo: photo, serial_number: "Changed" } }
     expect(response).to have_http_status(:forbidden)
     expect(equipment.reload.serial_number).to eq("SN-123")
