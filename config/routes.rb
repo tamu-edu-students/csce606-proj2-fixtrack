@@ -15,6 +15,7 @@ Rails.application.routes.draw do
 
   # Equipment management
   resources :equipment do
+    get :photo, on: :member
     patch :lock, on: :member
     get :confirm_destroy, on: :member
     resources :preventive_maintenance_schedules, only: %i[index new create]

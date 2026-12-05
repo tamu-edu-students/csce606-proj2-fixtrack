@@ -37,6 +37,25 @@
     <%= form.date_field :manufacture_date %>
   </div>
 
+  <% [ :model_number, :serial_number ].each do |field| %>
+    <div class="equipment-field">
+      <%= form.label field, "#{field.to_s.humanize} (optional)" %>
+      <%= form.text_field field, maxlength: 100 %>
+    </div>
+  <% end %>
+  <div class="equipment-field">
+    <%= form.label :equipment_year, "Equipment year (optional)" %>
+    <%= form.number_field :equipment_year, min: 1900, max: Date.current.year + 1, step: 1 %>
+  </div>
+  <div class="equipment-field equipment-field--wide">
+    <%= form.label :photo, "Equipment photo (optional)" %>
+    <%= form.file_field :photo, accept: "image/jpeg,image/png,image/webp", aria: { describedby: "equipment-photo-hint" } %>
+    <p id="equipment-photo-hint" class="equipment-form__hint">JPEG, PNG, or WebP, up to 2 MB. Choose a photo to add or replace it; leave blank to keep the current photo.</p>
+    <% if equipment.persisted? && equipment.photo? %>
+      <%= image_tag photo_equipment_path(equipment), alt: "Current photo of #{equipment.name}", class: "equipment-photo" %>
+    <% end %>
+  </div>
+
   <div class="equipment-field equipment-field--wide">
     <%= form.label :specifications, "Specifications (optional)" %>
     <%= form.text_area :specifications, rows: 5 %>
