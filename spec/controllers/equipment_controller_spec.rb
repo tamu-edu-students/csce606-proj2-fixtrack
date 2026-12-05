@@ -361,7 +361,7 @@ RSpec.describe EquipmentController, type: :controller do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Manufacture date", "Specifications")
-      expect(response.body.scan("Not provided.").length).to eq(2)
+      expect(response.body.scan("Not provided.").length).to eq(5)
     end
   end
 end

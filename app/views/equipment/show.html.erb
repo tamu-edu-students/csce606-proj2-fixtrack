@@ -18,7 +18,16 @@
     <% end %>
     <section class="equipment-card equipment-card--padded" aria-labelledby="equipment-information-title">
       <h2 id="equipment-information-title">Equipment information</h2>
+      <% if @equipment.photo? %>
+        <%= image_tag photo_equipment_path(@equipment), alt: "Photo of #{@equipment.name}", class: "equipment-photo" %>
+      <% end %>
 <dl class="equipment-details">
+  <dt>Model number</dt>
+  <dd><%= @equipment.model_number.presence || "Not provided." %></dd>
+  <dt>Serial number (SN)</dt>
+  <dd><%= @equipment.serial_number.presence || "Not provided." %></dd>
+  <dt>Equipment year</dt>
+  <dd><%= @equipment.equipment_year || "Not provided." %></dd>
   <dt>Asset identifier</dt>
   <dd><%= @equipment.asset_identifier %></dd>
 

@@ -1,4 +1,14 @@
 /* Equipment-owned pages. Shared navigation and history styles remain independent. */
+.equipment-photo {
+  display: block;
+  max-width: 100%;
+  width: 28rem;
+  max-height: 24rem;
+  object-fit: contain;
+  border-radius: .75rem;
+  margin-block: 1rem;
+}
+
 body:has(> .equipment-workspace) {
   min-height: 100vh;
   background: #f5f5f8;

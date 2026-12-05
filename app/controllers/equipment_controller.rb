@@ -1,6 +1,6 @@
 class EquipmentController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_equipment, only: [ :show, :edit, :update, :confirm_destroy, :destroy, :lock ]
+  before_action :set_equipment, only: [ :show, :edit, :update, :confirm_destroy, :destroy, :lock, :photo ]
 
   after_action :verify_authorized
 
@@ -15,7 +15,7 @@ class EquipmentController < ApplicationController
   def index
     authorize Equipment
     @query = params[:q].to_s.strip
-    @equipment = Equipment.search(@query).order(:name, :id)
+    @equipment = Equipment.search(@query).select(Equipment.column_names - [ "photo_data" ]).order(:name, :id)
   end
 
   def show
@@ -40,6 +40,15 @@ class EquipmentController < ApplicationController
   def new
     @equipment = Equipment.new
     authorize @equipment
+  end
+
+  def photo
+    authorize @equipment, :show?
+    return head :not_found unless @equipment.photo?
+
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Cache-Control"] = "private, no-store"
+    send_data @equipment.photo_data, type: @equipment.photo_content_type, disposition: "inline"
   end
 
   def create
@@ -102,6 +111,10 @@ class EquipmentController < ApplicationController
       :location,
       :status,
       :manufacture_date,
+      :model_number,
+      :serial_number,
+      :equipment_year,
+      :photo,
       :specifications
     )
   end
