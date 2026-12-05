@@ -30,17 +30,20 @@ RSpec.describe EquipmentPolicy do
   end
 
   describe "write access" do
-    context "with a manager" do
-      let(:role) { "manager" }
+    %w[admin manager].each do |role_name|
+      context "with a #{role_name}" do
+      let(:role) { role_name }
 
       it "allows managing equipment" do
         expect(policy.create?).to be true
         expect(policy.update?).to be true
         expect(policy.destroy?).to be true
+        expect(policy.lock?).to be true
+      end
       end
     end
 
-    [ "admin", "technician", "reporter" ].each do |role_name|
+    [ "technician", "reporter", "unknown" ].each do |role_name|
       context "with a #{role_name}" do
         let(:role) { role_name }
 
@@ -48,6 +51,7 @@ RSpec.describe EquipmentPolicy do
           expect(policy.create?).to be false
           expect(policy.update?).to be false
           expect(policy.destroy?).to be false
+          expect(policy.lock?).to be false
         end
       end
     end

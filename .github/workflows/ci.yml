@@ -30,6 +30,10 @@ jobs:
           spec/models/preventive_maintenance_schedule_spec.rb
           spec/policies/preventive_maintenance_schedule_policy_spec.rb
           spec/requests/preventive_maintenance_schedules_spec.rb
+          spec/policies/equipment_policy_spec.rb
+          spec/requests/equipment_actions_spec.rb
+          spec/requests/equipment_search_spec.rb
+          spec/controllers/equipment_controller_spec.rb
 
       - name: Check preventive maintenance without JavaScript
         run: bundle exec cucumber features/preventive_maintenance.feature --strict --publish-quiet

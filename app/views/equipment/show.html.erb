@@ -9,10 +9,13 @@
       <div class="equipment-heading__actions">
         <%= link_to "Preventive maintenance", equipment_preventive_maintenance_schedules_path(@equipment), class: "btn btn-outline-primary" %>
         <% if EquipmentPolicy.new(current_user, @equipment).update? %>
-          <%= link_to "Edit equipment", edit_equipment_path(@equipment), class: "btn btn-primary" %>
+          <%= render "actions", equipment: @equipment %>
         <% end %>
       </div>
     </header>
+    <% if @equipment.status == "Out of Service" %>
+      <p class="alert alert-danger" role="alert"><strong>Do not operate this equipment.</strong> It is Out of Service. An authorized Admin or Manager can update its status through Edit equipment after clearance.</p>
+    <% end %>
     <section class="equipment-card equipment-card--padded" aria-labelledby="equipment-information-title">
       <h2 id="equipment-information-title">Equipment information</h2>
 <dl class="equipment-details">
