@@ -36,8 +36,12 @@ RSpec.describe TicketQueue do
     ManagerTicketQueueSpec::Record.establish_connection(adapter: "sqlite3", database: ":memory:")
     connection = ManagerTicketQueueSpec::Record.connection
     connection.create_table(:queue_users) { |t| t.string :name }
-    connection.create_table(:queue_equipment) { |t| t.string :name }
+    connection.create_table(:queue_equipment) do |t|
+      t.string :name
+      t.string :asset_identifier
+    end
     connection.create_table(:tickets) do |t|
+      t.string :title
       t.string :status
       t.string :priority
       t.integer :reporter_id
@@ -60,6 +64,45 @@ RSpec.describe TicketQueue do
 
   def queue(**options)
     described_class.new(scope: model.all, **options)
+  end
+
+  it "searches partial titles and equipment fields without changing the caller's scope" do
+    asset = ManagerTicketQueueSpec::Equipment.create!(name: "Forklift", asset_identifier: "FL-012")
+    match = model.create!(title: "Hydraulic leak", equipment: asset, status: "submitted", priority: "high", reporter_id: 1)
+    model.create!(title: "Hydraulic leak", equipment: asset, status: "submitted", priority: "high", reporter_id: 2)
+    %w[HYDRAULIC forklift fl-01].each do |term|
+      result = described_class.new(scope: model.where(reporter_id: 1), query: " #{term} ")
+      expect(result.tickets).to eq([ match ])
+    end
+  end
+
+  it "matches exact ticket IDs, optionally prefixed with a hash" do
+    ticket = create_ticket
+    expect(queue(query: ticket.id.to_s).tickets).to eq([ ticket ])
+    expect(queue(query: "##{ticket.id}").tickets).to eq([ ticket ])
+    expect(queue(query: "9" * 19).tickets).to be_empty
+  end
+
+  it "treats wildcard and quote characters literally and keeps title matches without equipment" do
+    match = model.create!(title: "100%_! O'Brien", status: "submitted", priority: "high")
+    model.create!(title: "100xx other", status: "submitted", priority: "high")
+    [ "%", "_", "!", "O'Brien" ].each { |term| expect(queue(query: term).tickets).to eq([ match ]) }
+    expect(queue(query: "' OR 1=1 --").tickets).to be_empty
+  end
+
+  it "normalizes blank and malformed search values and bounds search length" do
+    ticket = create_ticket
+    [ nil, "", "  ", [], {} ].each { |term| expect(queue(query: term).tickets).to eq([ ticket ]) }
+    expect(queue(query: "a" * 250).query.length).to eq(200)
+  end
+
+  it "applies search and status before sorting and pagination" do
+    matches = Array.new(26) { |index| model.create!(title: "Pump leak", status: "closed", priority: "medium", created_at: now + index) }
+    26.times { model.create!(title: "Other issue", status: "closed", priority: "medium", created_at: now + 100) }
+    model.create!(title: "Pump leak", status: "submitted", priority: "medium")
+    result = queue(query: "pump", status: "closed", sort: "newest", page: "2")
+    expect(result.tickets).to eq([ matches.first ])
+    expect(result.next_page?).to be false
   end
 
   it "defaults to submitted work across reporters" do

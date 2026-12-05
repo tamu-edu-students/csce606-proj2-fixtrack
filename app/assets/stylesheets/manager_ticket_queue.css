@@ -67,6 +67,10 @@ body:has(> .ticket-queue) {
   min-width: 0;
 }
 
+.ticket-queue__filters > .ticket-queue__search {
+  flex: 1 1 24rem;
+}
+
 .ticket-queue__filters label {
   display: block;
   margin-bottom: 0.25rem;

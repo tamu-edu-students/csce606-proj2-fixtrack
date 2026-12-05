@@ -10,13 +10,14 @@ class TicketQueue
   # Bound pagination to a practical number of pages.
   MAX_PAGE = 10_000
 
-  attr_reader :status, :sort, :page
+  attr_reader :status, :sort, :page, :query
 
-  def initialize(scope:, status: nil, sort: nil, page: nil)
+  def initialize(scope:, status: nil, sort: nil, page: nil, query: nil)
     @scope = scope
     @status = STATUS_OPTIONS.include?(status) ? status : "submitted"
     @sort = SORT_OPTIONS.include?(sort) ? sort : "priority"
     @page = normalize_page(page)
+    @query = query.is_a?(String) ? query.strip[0, 200] : ""
   end
 
   def tickets
@@ -64,8 +65,24 @@ class TicketQueue
     end
   end
 
+  def searched_scope
+    scope = filtered_scope
+    return scope if query.empty?
+
+    tickets = @scope.klass.arel_table
+    equipment = @scope.klass.reflect_on_association(:equipment).klass.arel_table
+    pattern = "%#{ActiveRecord::Base.sanitize_sql_like(query.downcase, '!')}%"
+    matches = [ tickets[:title], equipment[:name], equipment[:asset_identifier] ].map do |column|
+      Arel::Nodes::NamedFunction.new("LOWER", [ column ]).matches(pattern, "!", true)
+    end.reduce(&:or)
+    if query.match?(/\A#?[0-9]{1,19}\z/) && query.delete_prefix("#").to_i <= 9_223_372_036_854_775_807
+      matches = matches.or(tickets[:id].eq(query.delete_prefix("#").to_i))
+    end
+    scope.left_joins(:equipment).where(matches)
+  end
+
   def page_rows
-    @page_rows ||= filtered_scope.reorder(*ordering)
+    @page_rows ||= searched_scope.reorder(*ordering)
       .offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1).to_a
   end
 end
