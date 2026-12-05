@@ -22,24 +22,32 @@
       <table>
         <thead>
           <tr>
-            <th scope="col">Title</th>
-            <%= maintenance_ticket_sort_header("assigned_to", "Assigned to") %>
+            <th scope="col">Ticket ID / Title</th>
             <%= maintenance_ticket_sort_header("equipment", "Equipment") %>
+            <%= maintenance_ticket_sort_header("reported_by", "Reporter") %>
             <%= maintenance_ticket_sort_header("priority", "Priority") %>
             <%= maintenance_ticket_sort_header("status", "Status") %>
-            <%= maintenance_ticket_sort_header("reported_by", "Reported by") %>
-            <%= maintenance_ticket_sort_header("date_reported", "Date reported") %>
+            <%= maintenance_ticket_sort_header("assigned_to", "Assignee") %>
+            <%= maintenance_ticket_sort_header("date_reported", "Reported") %>
           </tr>
         </thead>
         <tbody>
           <% @maintenance_tickets.each do |ticket| %>
             <tr>
-              <td><%= link_to ticket.title, maintenance_ticket_path(ticket) %></td>
-              <td><%= ticket.assigned_technician&.name || "Unassigned" %></td>
-              <td><%= ticket.equipment.name %></td>
-              <td><%= ticket.priority.humanize %></td>
-              <td><%= ticket.status.humanize %></td>
+              <th scope="row" class="maintenance-ticket-list__ticket">
+                <%= link_to maintenance_ticket_path(ticket), class: "maintenance-ticket-list__ticket-link" do %>
+                  <span class="maintenance-ticket-list__ticket-id">#<%= ticket.id %></span>
+                  <span><%= ticket.title %></span>
+                <% end %>
+              </th>
+              <td class="maintenance-ticket-list__equipment">
+                <strong><%= ticket.equipment.name %></strong>
+                <span class="maintenance-ticket-list__asset-id"><%= ticket.equipment.asset_identifier %></span>
+              </td>
               <td><%= ticket.reporter.name %></td>
+              <td><span class="maintenance-ticket-list__badge maintenance-ticket-list__badge--<%= ticket.priority %>"><%= ticket.priority.humanize %></span></td>
+              <td><span class="maintenance-ticket-list__badge maintenance-ticket-list__badge--status maintenance-ticket-list__badge--<%= ticket.status %>"><%= ticket.status.humanize %></span></td>
+              <td><%= ticket.assigned_technician&.name || "Unassigned" %></td>
               <td><%= time_tag ticket.created_at.to_date, format: "%b %-d, %Y" %></td>
             </tr>
           <% end %>
