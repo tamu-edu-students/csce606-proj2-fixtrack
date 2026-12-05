@@ -106,7 +106,7 @@ RSpec.describe "View submitted tickets", type: :request do
 
       html = Nokogiri::HTML(response.body)
       expect(html.css("thead th").map { |header| header.text.gsub(/[↑↓]/, "").strip })
-        .to eq(["Ticket ID / Title", "Equipment", "Reporter", "Priority", "Status", "Assignee", "Reported"])
+        .to eq([ "Ticket ID / Title", "Equipment", "Reporter", "Priority", "Status", "Assignee", "Reported" ])
       expect(html.at_css(".maintenance-ticket-list__ticket-id").text).to eq("##{ticket.id}")
       expect(html.at_css(".maintenance-ticket-list__ticket-link").text).to include("Pump Needs Repair")
       expect(html.at_css(".maintenance-ticket-list__asset-id").text).to eq("PUMP-SUBMITTED-01")
