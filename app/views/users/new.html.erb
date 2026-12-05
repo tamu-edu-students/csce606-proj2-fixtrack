@@ -1,47 +1,108 @@
-<h2>Add Team Member</h2>
 
-<%= form_with model: @user, url: users_path do |f| %>
-  <% if @user.errors.any? %>
-    <div id="error_explanation">
-      <h2><%= pluralize(@user.errors.count, "error") %> prohibited this user from being created:</h2>
-      <ul>
-        <% @user.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4 p-md-5">
+
+          <div class="text-center mb-4">
+            <%= link_to root_path, class: "text-decoration-none fs-3 fw-bold" do %>
+              <span class="text-primary">Fix</span><span class="text-dark">Track</span>
+            <% end %>
+
+            <h2 class="fw-bold mt-3 mb-2">Add Team Member</h2>
+            <p class="text-muted mb-0">
+              Create an account for a new team member.
+            </p>
+          </div>
+
+          <%= form_with model: @user, url: users_path do |f| %>
+
+            <% if @user.errors.any? %>
+              <div class="alert alert-danger" role="alert">
+                <h6 class="fw-bold">
+                  <%= pluralize(@user.errors.count, "error") %>
+                  prohibited this user from being created:
+                </h6>
+                <ul class="mb-0">
+                  <% @user.errors.full_messages.each do |message| %>
+                    <li><%= message %></li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+
+            <div class="mb-3">
+              <%= f.label :role, "User Type", class: "form-label fw-semibold" %>
+              <%= f.select :role,
+                  @assignable_roles.map { |role| [role.humanize, role] },
+                  { prompt: "Select User Type" },
+                  class: "form-select",
+                  required: true %>
+            </div>
+
+            <div class="mb-3">
+              <%= f.label :name, class: "form-label fw-semibold" %>
+              <%= f.text_field :name,
+                  class: "form-control",
+                  placeholder: "Enter full name",
+                  autocomplete: "name",
+                  required: true %>
+            </div>
+
+            <div class="mb-3">
+              <%= f.label :email, class: "form-label fw-semibold" %>
+              <%= f.email_field :email,
+                  class: "form-control",
+                  placeholder: "Enter email address",
+                  autocomplete: "email",
+                  required: true %>
+            </div>
+
+            <div class="mb-3">
+              <%= f.label :password, class: "form-label fw-semibold" %>
+
+              <% if @minimum_password_length %>
+                <div class="form-text mb-2">
+                  <%= @minimum_password_length %> characters minimum
+                </div>
+              <% end %>
+
+              <%= f.password_field :password,
+                  class: "form-control",
+                  placeholder: "Create a password",
+                  autocomplete: "new-password",
+                  required: true %>
+            </div>
+
+            <div class="mb-4">
+              <%= f.label :password_confirmation,
+                  class: "form-label fw-semibold" %>
+
+              <%= f.password_field :password_confirmation,
+                  class: "form-control",
+                  placeholder: "Confirm password",
+                  autocomplete: "new-password",
+                  required: true %>
+            </div>
+
+            <div class="d-grid">
+              <%= f.submit "Create User",
+                  class: "btn btn-primary btn-lg fw-semibold rounded-3" %>
+            </div>
+
+          <% end %>
+
+          <div class="text-center mt-4">
+            <%= link_to "Back to Team Members",
+                users_path,
+                class: "text-decoration-none text-primary fw-semibold" %>
+          </div>
+
+        </div>
+      </div>
+
     </div>
-  <% end %>
-
-  <div class="field">
-    <%= f.label :role, "User Type" %>
-    <%= f.select :role, @assignable_roles.map { |role| [role.humanize, role] },
-        { prompt: "Select User Type" }, required: true %>
   </div>
-
-  <div class="field">
-    <p><%= f.label :email %></p>
-    <p><%= f.email_field :email, autofocus: true, autocomplete: "email" %></p>
-  </div>
-
-  <div class="name">
-    <p><%= f.label :name %></p>
-    <p><%= f.text_field :name, autofocus: true, autocomplete: "name" %></p>
-  </div>
-
-  <div class="field">
-    <p><%= f.label :password %></p>
-    <% if @minimum_password_length %>
-      <p><em>(<%= @minimum_password_length %> characters minimum)</em></p>
-    <% end %>
-    <p><%= f.password_field :password, autocomplete: "new-password" %></p>
-  </div>          
-
-  <div class="field">
-    <p><%= f.label :password_confirmation %></p>
-    <p><%= f.password_field :password_confirmation, autocomplete: "new-password" %></p>
-  </div>
-
-  <div class="actions">
-    <%= f.submit "Create User" %>
-  </div>
-<% end %>
+</div>
