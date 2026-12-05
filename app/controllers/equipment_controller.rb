@@ -1,6 +1,6 @@
 class EquipmentController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_equipment, only: [ :show, :edit, :update, :confirm_destroy, :destroy ]
+  before_action :set_equipment, only: [ :show, :edit, :update, :confirm_destroy, :destroy, :lock ]
 
   after_action :verify_authorized
 
@@ -67,6 +67,15 @@ class EquipmentController < ApplicationController
 
   def confirm_destroy
     authorize @equipment
+  end
+
+  def lock
+    authorize @equipment
+    if @equipment.update(status: "Out of Service")
+      redirect_to equipment_path(@equipment), notice: "Equipment marked Do not operate (Out of Service).", status: :see_other
+    else
+      redirect_to equipment_path(@equipment), alert: @equipment.errors.full_messages.to_sentence, status: :see_other
+    end
   end
 
   def destroy

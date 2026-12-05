@@ -37,7 +37,7 @@
         <div class="equipment-table-scroll" role="region" aria-label="Equipment results" tabindex="0">
           <table class="equipment-table">
             <caption class="visually-hidden">Registered equipment and current status</caption>
-            <thead><tr><th scope="col">Name</th><th scope="col">Asset identifier</th><th scope="col">Location</th><th scope="col">Status</th></tr></thead>
+            <thead><tr><th scope="col">Name</th><th scope="col">Asset identifier</th><th scope="col">Location</th><th scope="col">Status</th><% if EquipmentPolicy.new(current_user, Equipment).update? %><th scope="col">Actions</th><% end %></tr></thead>
             <tbody>
               <% @equipment.each do |item| %>
                 <tr>
@@ -45,6 +45,9 @@
                   <td class="equipment-asset-id"><%= item.asset_identifier %></td>
                   <td><%= item.location %></td>
                   <td><span class="equipment-status equipment-status--<%= item.status.parameterize %>"><%= item.status %></span></td>
+                  <% if EquipmentPolicy.new(current_user, item).update? %>
+                    <td><%= render "actions", equipment: item %></td>
+                  <% end %>
                 </tr>
               <% end %>
             </tbody>

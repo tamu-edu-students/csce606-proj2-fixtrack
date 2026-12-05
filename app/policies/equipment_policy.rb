@@ -18,10 +18,11 @@ class EquipmentPolicy
   alias_method :update?, :create?
   alias_method :destroy?, :create?
   alias_method :confirm_destroy?, :create?
+  alias_method :lock?, :create?
 
   private
 
   def manager?
-    @user&.manager?
+    @user && %w[admin manager].include?(@user.role)
   end
 end
