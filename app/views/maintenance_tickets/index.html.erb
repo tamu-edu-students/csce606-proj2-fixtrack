@@ -40,7 +40,7 @@
               <td><%= ticket.priority.humanize %></td>
               <td><%= ticket.status.humanize %></td>
               <td><%= ticket.reporter.name %></td>
-              <td><%= time_tag ticket.created_at.to_date, format: :long %></td>
+              <td><%= time_tag ticket.created_at.to_date, format: "%b %-d, %Y" %></td>
             </tr>
           <% end %>
         </tbody>

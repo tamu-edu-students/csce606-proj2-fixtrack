@@ -107,7 +107,7 @@ RSpec.describe "View submitted tickets", type: :request do
       html = Nokogiri::HTML(response.body)
       expect(html.css("thead th").map(&:text)).to include("Date reported")
       expect(html.at_css("tbody time")["datetime"]).to eq(ticket.created_at.to_date.iso8601)
-      expect(html.at_css("tbody time").text).to eq(ticket.created_at.to_date.to_fs(:long))
+      expect(html.at_css("tbody time").text).to eq(ticket.created_at.to_date.strftime("%b %-d, %Y"))
     end
 
     it "shows Unassigned when no technician is assigned" do
