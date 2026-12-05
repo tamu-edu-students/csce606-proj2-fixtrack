@@ -24,11 +24,14 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body class="fixtrack-app">
+    <%= image_tag "fixtrack-industrial-equipment.png", class: "app-background", alt: "", width: 1672, height: 941 %>
     <%= render "shared/navbar" %>
     <% flash.each do |type, message| %>
       <p class="flash <%= type %>" role="<%= type == "alert" ? "alert" : "status" %>"><%= message %></p>
     <% end %>
-    <%= yield %>
+    <div class="app-page-content">
+      <%= yield %>
+    </div>
   </body>
 </html>

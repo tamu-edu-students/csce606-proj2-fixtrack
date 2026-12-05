@@ -1,0 +1,84 @@
+/* One decorative backdrop; opaque surfaces preserve existing page contrast. */
+body.fixtrack-app {
+  min-height: 100vh;
+  isolation: isolate;
+  background: #071d39;
+  color: #212529;
+}
+
+.fixtrack-app > .app-background {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% center;
+  z-index: -2;
+  pointer-events: none;
+}
+
+body.fixtrack-app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(120deg, rgba(3, 19, 42, .94), rgba(3, 19, 42, .55) 65%, rgba(3, 19, 42, .35));
+}
+
+.fixtrack-app > .app-page-content {
+  margin: clamp(1rem, 3vw, 2.5rem) auto;
+  padding: clamp(1rem, 2vw, 2rem);
+  width: calc(100% - clamp(1rem, 4vw, 4rem));
+  max-width: 104rem;
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, .25);
+  overflow-wrap: anywhere;
+}
+
+/* Registers already provide white cards and need no extra surrounding panel. */
+.fixtrack-app > .app-page-content:has(> .equipment-workspace--illustrated),
+.fixtrack-app > .app-page-content:has(> .ticket-queue),
+.fixtrack-app > .app-page-content:has(> .fixtrack-home) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.fixtrack-app .equipment-workspace--illustrated,
+.fixtrack-app .ticket-queue {
+  background: transparent;
+  min-height: calc(100vh - 3.5rem);
+}
+
+.fixtrack-app .equipment-workspace--illustrated::before,
+.fixtrack-app .equipment-workspace__background {
+  display: none;
+}
+
+.fixtrack-app .ticket-queue__heading h1 {
+  color: #fff;
+}
+
+.fixtrack-app .ticket-queue__heading p {
+  color: #e2ebf8;
+}
+
+.fixtrack-app > .flash {
+  margin: 1rem;
+  padding: 1rem;
+  color: #212529;
+  background: #fff;
+  border-radius: .5rem;
+}
+
+@media (max-width: 575px) {
+  .fixtrack-app > .app-page-content {
+    padding: 1rem .75rem;
+  }
+}
