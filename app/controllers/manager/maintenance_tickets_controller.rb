@@ -16,7 +16,8 @@ module Manager
         scope: queue_scope.preload(:equipment, :reporter, :assigned_technician),
         status: params[:status],
         sort: params[:sort],
-        page: params[:page]
+        page: params[:page],
+        query: params[:q]
       )
       @tickets = @queue.tickets
     end

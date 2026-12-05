@@ -13,6 +13,10 @@
       </header>
 
       <%= form_with url: manager_maintenance_tickets_path, method: :get, local: true, class: "ticket-queue__filters" do %>
+        <div class="ticket-queue__search">
+          <%= label_tag :q, "Search tickets", class: "form-label" %>
+          <%= search_field_tag :q, @queue.query, maxlength: 200, class: "form-control", placeholder: "Ticket ID, title, equipment, or asset identifier" %>
+        </div>
         <div>
           <%= label_tag :status, "Status", class: "form-label" %>
           <%= select_tag :status, options_for_select([["Active", "submitted"], ["Ready for Verification", "ready_for_verification"], ["Closed", "closed"], ["All", "all"]], @queue.status), class: "form-select", aria: { describedby: "queue-status-hint" } %>
@@ -22,6 +26,9 @@
           <%= select_tag :sort, options_for_select([["Priority first", "priority"], ["Newest first", "newest"], ["Oldest first", "oldest"]], @queue.sort), class: "form-select" %>
         </div>
         <%= submit_tag "Apply", name: nil, class: "btn btn-outline-secondary" %>
+        <% if @queue.query.present? %>
+          <%= link_to "Clear search", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort), class: "btn btn-outline-secondary" %>
+        <% end %>
         <p id="queue-status-hint" class="ticket-queue__filter-hint">Active tickets include Submitted, Assigned, and In progress.</p>
       <% end %>
 
@@ -29,7 +36,10 @@
         <div class="ticket-queue__empty">
           <% if @queue.page > 1 %>
             <p>No tickets on this page.</p>
-            <%= link_to "Back to first page", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort) %>
+            <%= link_to "Back to first page", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort, q: @queue.query.presence) %>
+          <% elsif @queue.query.present? %>
+            <p>No tickets match your search with the selected status.</p>
+            <%= link_to "Clear search", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort) %>
           <% else %>
             <p><%= { "submitted" => "No active tickets.", "ready_for_verification" => "No tickets ready for verification.", "closed" => "No closed tickets.", "all" => "No tickets yet." }.fetch(@queue.status) %></p>
             <% unless @queue.status == "all" %>
@@ -85,11 +95,11 @@
           <% if previous_page || next_page %>
             <nav class="ticket-queue__pagination" aria-label="Ticket queue pages">
               <% if previous_page %>
-                <%= link_to "Previous", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort, page: @queue.page - 1), rel: "prev", class: "btn btn-outline-secondary btn-sm" %>
+                <%= link_to "Previous", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort, q: @queue.query.presence, page: @queue.page - 1), rel: "prev", class: "btn btn-outline-secondary btn-sm" %>
               <% end %>
               <span>Page <%= @queue.page %></span>
               <% if next_page %>
-                <%= link_to "Next", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort, page: @queue.page + 1), rel: "next", class: "btn btn-outline-secondary btn-sm" %>
+                <%= link_to "Next", manager_maintenance_tickets_path(status: @queue.status, sort: @queue.sort, q: @queue.query.presence, page: @queue.page + 1), rel: "next", class: "btn btn-outline-secondary btn-sm" %>
               <% end %>
             </nav>
           <% end %>

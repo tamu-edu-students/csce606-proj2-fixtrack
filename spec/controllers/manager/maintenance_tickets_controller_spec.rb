@@ -15,7 +15,7 @@ RSpec.describe "Manager ticket queue controller" do
   let(:user) { Struct.new(:role).new("manager") }
   let(:scope) { instance_double(ActiveRecord::Relation) }
   let(:query) do
-    instance_double(TicketQueue, tickets: [], status: "submitted", sort: "priority",
+    instance_double(TicketQueue, tickets: [], status: "submitted", sort: "priority", query: "",
       page: 1, previous_page?: false, next_page?: false)
   end
 
@@ -107,15 +107,15 @@ RSpec.describe "Manager ticket queue controller" do
   it "passes supported request parameters into the queue with preloaded associations" do
     expect(scope).to receive(:preload).with(:equipment, :reporter, :assigned_technician).and_return(scope)
     expect(TicketQueue).to receive(:new).with(
-      scope: scope, status: "closed", sort: "newest", page: "2"
+      scope: scope, status: "closed", sort: "newest", page: "2", query: "pump"
     ).and_return(query)
 
-    expect(get_queue("?status=closed&sort=newest&page=2").first).to eq(200)
+    expect(get_queue("?status=closed&sort=newest&page=2&q=pump").first).to eq(200)
   end
 
   it "does not pass arbitrary request parameters into the query" do
     expect(TicketQueue).to receive(:new).with(
-      scope: scope, status: nil, sort: nil, page: nil
+      scope: scope, status: nil, sort: nil, page: nil, query: nil
     ).and_return(query)
 
     expect(get_queue("?reporter_id=123&company_id=456").first).to eq(200)
@@ -189,6 +189,29 @@ RSpec.describe "Manager ticket queue controller" do
 
   it "hides pagination when there is only one page" do
     expect(document.css('nav[aria-label="Ticket queue pages"]')).to be_empty
+  end
+
+  it "renders search without JavaScript, preserves it in navigation, and clears it without losing filters" do
+    allow(query).to receive_messages(query: "pump", status: "closed", sort: "newest", page: 2,
+      previous_page?: true, next_page?: true, tickets: [ ticket ])
+    html = document
+    expect(html.at_css('input[name="q"]')["value"]).to eq("pump")
+    expect(html.at_css('label[for="q"]').text).to eq("Search tickets")
+    %w[prev next].each do |relation|
+      params = Rack::Utils.parse_query(URI(html.at_css("a[rel='#{relation}']")["href"]).query)
+      expect(params).to include("q" => "pump", "status" => "closed", "sort" => "newest")
+    end
+    clear = html.css('a').find { |link| link.text == "Clear search" }
+    expect(Rack::Utils.parse_query(URI(clear["href"]).query)).to eq("status" => "closed", "sort" => "newest")
+    expect(html.at_css('form.ticket-queue__filters').css('[name="page"]')).to be_empty
+  end
+
+  it "explains no search matches and escapes the search field" do
+    allow(query).to receive(:query).and_return('<script>alert("x")</script>')
+    html = document
+    expect(html.text).to include("No tickets match your search with the selected status.")
+    expect(html.css('script')).to be_empty
+    expect(html.at_css('input[name="q"]')["value"]).to eq('<script>alert("x")</script>')
   end
 
   { "submitted" => "No active tickets.", "ready_for_verification" => "No tickets ready for verification.",
