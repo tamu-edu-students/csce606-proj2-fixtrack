@@ -12,7 +12,7 @@ RSpec.describe "Equipment preventive inspections", type: :request do
     get equipment_preventive_maintenance_schedules_path(equipment)
     html = Nokogiri::HTML(response.body)
     expect(html.css(".inspection-item").length).to eq(EquipmentInspection::ITEMS.length)
-    expect(html.css(".inspection-item input:checked")).to be_empty
+    expect(html.css(".inspection-item input[checked]")).to be_empty
     expect(html.css(".inspection-item input[type=radio]").length).to eq(EquipmentInspection::ITEMS.length * 4)
     expect(response.body).to include("Scheduled work", "Not applicable", "Urgent work required")
   end
@@ -39,7 +39,7 @@ RSpec.describe "Equipment preventive inspections", type: :request do
     end.not_to change(EquipmentInspection, :count)
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Keep this note", "one valid choice")
-    expect(Nokogiri::HTML(response.body).css(".inspection-item input:checked").length).to eq(ratings.length - 1)
+    expect(Nokogiri::HTML(response.body).css(".inspection-item input[checked]").length).to eq(ratings.length - 1)
   end
 
   it "requires notes for attention or urgent findings and does not silently change operational status" do
