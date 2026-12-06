@@ -1,4 +1,11 @@
 /* Equipment-owned pages. Shared navigation and history styles remain independent. */
+.inspection-item { border-bottom: 1px solid #e2e2e8; padding-block: 1rem; }
+.inspection-item legend { font-size: 1rem; font-weight: 600; }
+.inspection-choices { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+.inspection-choices label { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; cursor: pointer; }
+.inspection-choices input { width: 1.2rem; height: 1.2rem; }
+.inspection-history-item { padding-block: 1rem; border-bottom: 1px solid #e2e2e8; }
+.inspection-history-item summary { cursor: pointer; font-weight: 600; margin-bottom: .75rem; }
 .equipment-location summary {
   cursor: pointer;
   color: #0755a6;

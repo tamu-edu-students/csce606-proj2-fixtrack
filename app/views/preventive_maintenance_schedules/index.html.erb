@@ -10,6 +10,7 @@
         <%= link_to "Schedule preventive maintenance", new_equipment_preventive_maintenance_schedule_path(@equipment), class: "btn btn-primary" %>
       <% end %>
     </header>
+    <%= render "equipment_inspections/checklist" %>
     <section class="equipment-card" aria-labelledby="equipment-schedule-title">
       <header class="equipment-card__heading">
         <h2 id="equipment-schedule-title">Scheduled work</h2>
