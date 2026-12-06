@@ -19,6 +19,7 @@ Rails.application.routes.draw do
     patch :lock, on: :member
     get :confirm_destroy, on: :member
     resources :preventive_maintenance_schedules, only: %i[index new create]
+    resources :equipment_inspections, only: :create
   end
 
   # User management

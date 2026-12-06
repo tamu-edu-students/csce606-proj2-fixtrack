@@ -10,7 +10,17 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_180000) do
+  create_table "equipment_inspections", force: :cascade do |t|
+    t.integer "equipment_id", null: false
+    t.integer "inspector_id", null: false
+    t.json "ratings", default: {}, null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["equipment_id"], name: "index_equipment_inspections_on_equipment_id"
+    t.index ["inspector_id"], name: "index_equipment_inspections_on_inspector_id"
+  end
   create_table "companies", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", null: false
@@ -104,6 +114,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_010000) do
   end
 
   add_foreign_key "maintenance_tickets", "equipment"
+  add_foreign_key "equipment_inspections", "equipment"
+  add_foreign_key "equipment_inspections", "users", column: "inspector_id"
   add_foreign_key "maintenance_tickets", "users", column: "assigned_technician_id"
   add_foreign_key "maintenance_tickets", "users", column: "reporter_id"
   add_foreign_key "preventive_maintenance_schedules", "equipment"

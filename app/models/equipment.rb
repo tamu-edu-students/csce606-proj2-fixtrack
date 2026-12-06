@@ -4,6 +4,7 @@ class Equipment < ApplicationRecord
   MAX_PHOTO_SIZE = 2.megabytes
   PHOTO_TYPES = %w[image/jpeg image/png image/webp].freeze
   has_many :maintenance_tickets, inverse_of: :equipment
+  has_many :equipment_inspections, dependent: :restrict_with_error
   has_many :preventive_maintenance_schedules, inverse_of: :equipment, dependent: :restrict_with_error
 
   STATUSES = [ "Available", "Under Maintenance", "Out of Service" ].freeze

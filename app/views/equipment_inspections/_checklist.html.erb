@@ -1,0 +1,50 @@
+<section class="equipment-card equipment-card--padded mb-4" aria-labelledby="inspection-title">
+  <h2 id="inspection-title">Preventive maintenance inspection</h2>
+  <p>Use the equipment-specific OEM checklist and the customer's current site safety procedures. This general checklist records findings; it is not a safety certification or authorization to operate.</p>
+  <p class="alert alert-warning">Only perform checks you are trained and authorized to carry out. Follow site PPE, access, and energy-control procedures. Do not enter a hazardous area or bypass guards to complete this form. Urgent findings require escalation through the site's approved process; saving this form does not lock equipment or create a repair ticket.</p>
+  <% if EquipmentInspectionPolicy.new(current_user, EquipmentInspection).create? %>
+    <%= form_with model: @inspection, url: equipment_equipment_inspections_path(@equipment), local: true, data: { turbo: false }, class: "equipment-form" do |form| %>
+      <% if @inspection.errors.any? %>
+        <div role="alert" class="equipment-validation"><ul><% @inspection.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul></div>
+      <% end %>
+      <p>Choose one rating for every item. Use Not applicable only when the item does not apply to this equipment. If an applicable item cannot be checked safely, stop and follow the site escalation procedure rather than recording Good or Not applicable.</p>
+      <% EquipmentInspection::ITEMS.each do |key, label| %>
+        <fieldset class="inspection-item">
+          <legend><%= label %></legend>
+          <div class="inspection-choices">
+            <% EquipmentInspection::RATINGS.each do |value, text| %>
+              <label for="inspection_<%= key %>_<%= value %>">
+                <%= radio_button_tag "equipment_inspection[ratings][#{key}]", value, @inspection.ratings[key] == value, id: "inspection_#{key}_#{value}", required: true %>
+                <%= text %>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+      <div class="equipment-field">
+        <%= form.label :notes, "Findings / follow-up notes" %>
+        <%= form.text_area :notes, rows: 4, maxlength: 5000, aria: { describedby: "inspection-notes-hint" } %>
+        <p id="inspection-notes-hint">Required for Needs attention or Urgent work required. Identify the item, finding, and follow-up needed. Maximum 5,000 characters.</p>
+      </div>
+      <%= form.submit "Save inspection", class: "btn btn-primary" %>
+    <% end %>
+  <% else %>
+    <p>Admins, Managers, and Technicians can record inspections.</p>
+  <% end %>
+</section>
+<section class="equipment-card equipment-card--padded mb-4" aria-labelledby="inspection-history-title">
+  <h2 id="inspection-history-title">Inspection history</h2>
+  <p>Latest 20 inspections. Saved inspections remain unchanged as a record of findings.</p>
+  <% if @inspections.empty? %>
+    <p>No inspections recorded yet.</p>
+  <% end %>
+  <% @inspections.each do |inspection| %>
+    <details class="inspection-history-item">
+      <summary><%= inspection.created_at.utc.strftime("%Y-%m-%d %H:%M UTC") %> — <%= inspection.inspector.name %><%= " — URGENT FINDINGS" if inspection.urgent? %></summary>
+      <dl class="equipment-details">
+        <% EquipmentInspection::ITEMS.each do |key, label| %><dt><%= label %></dt><dd><%= EquipmentInspection::RATINGS[inspection.ratings[key]] %></dd><% end %>
+      </dl>
+      <p><strong>Notes:</strong> <%= inspection.notes.presence || "No additional notes." %></p>
+    </details>
+  <% end %>
+</section>
