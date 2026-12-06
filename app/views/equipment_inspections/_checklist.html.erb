@@ -22,10 +22,27 @@
         </fieldset>
       <% end %>
       <div class="equipment-field">
+        <%= form.label :meter_reading, "Mileage / counter meter reading (optional)" %>
+        <%= form.number_field :meter_reading, min: 0, max: "9999999999999.99", step: "0.01", inputmode: "decimal" %>
+        <%= form.label :meter_unit, "Meter unit" %>
+        <%= form.select :meter_unit, EquipmentInspection::METER_UNITS.map { |value, label| [label, value] }, include_blank: "No meter / not recorded" %>
+        <p>Enter the displayed numeric reading and select its unit. Leave both blank if no meter applies.</p>
+      </div>
+      <div class="equipment-field">
         <%= form.label :notes, "Findings / follow-up notes" %>
         <%= form.text_area :notes, rows: 4, maxlength: 5000, aria: { describedby: "inspection-notes-hint" } %>
         <p id="inspection-notes-hint">Required for Needs attention or Urgent work required. Identify the item, finding, and follow-up needed. Maximum 5,000 characters.</p>
       </div>
+      <fieldset class="inspection-item">
+        <legend>Propose next preventive maintenance (optional)</legend>
+        <p>Enter both fields to submit a proposal with this inspection. A proposal is not a confirmed appointment; coordinate scheduling with the Manager.</p>
+        <div class="equipment-field">
+          <%= form.label :next_pm_task, "Proposed next PM task" %>
+          <%= form.text_area :next_pm_task, rows: 3, maxlength: 2000 %>
+          <%= form.label :next_pm_due_date, "Proposed next PM date" %>
+          <%= form.date_field :next_pm_due_date, min: Date.tomorrow.iso8601 %>
+        </div>
+      </fieldset>
       <%= form.submit "Save inspection", class: "btn btn-primary" %>
     <% end %>
   <% else %>
@@ -42,9 +59,17 @@
     <details class="inspection-history-item">
       <summary><%= inspection.created_at.utc.strftime("%Y-%m-%d %H:%M UTC") %> — <%= inspection.inspector.name %><%= " — URGENT FINDINGS" if inspection.urgent? %></summary>
       <dl class="equipment-details">
-        <% EquipmentInspection::ITEMS.each do |key, label| %><dt><%= label %></dt><dd><%= EquipmentInspection::RATINGS[inspection.ratings[key]] %></dd><% end %>
+        <% EquipmentInspection::ITEMS.each do |key, label| %><dt><%= label %></dt><dd><%= EquipmentInspection::RATINGS[inspection.ratings[key]] || "Not recorded on this inspection" %></dd><% end %>
+        <dt>Mileage / counter meter</dt>
+        <dd><%= inspection.meter_reading.present? ? "#{inspection.meter_reading.to_s('F')} #{EquipmentInspection::METER_UNITS[inspection.meter_unit]}" : "Not recorded" %></dd>
       </dl>
       <p><strong>Notes:</strong> <%= inspection.notes.presence || "No additional notes." %></p>
+      <% if inspection.next_pm_task.present? %>
+        <p><strong>Next PM proposal — scheduling managed separately:</strong> <%= inspection.next_pm_task %> — <%= inspection.next_pm_due_date&.iso8601 %></p>
+        <% if PreventiveMaintenanceSchedulePolicy.new(current_user, PreventiveMaintenanceSchedule).create? %>
+          <%= link_to "Schedule proposed PM", new_equipment_preventive_maintenance_schedule_path(@equipment, task: inspection.next_pm_task, due_date: inspection.next_pm_due_date), class: "btn btn-outline-primary" %>
+        <% end %>
+      <% end %>
     </details>
   <% end %>
 </section>

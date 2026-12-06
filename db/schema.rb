@@ -10,11 +10,15 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_190000) do
   create_table "equipment_inspections", force: :cascade do |t|
     t.integer "equipment_id", null: false
     t.integer "inspector_id", null: false
     t.json "ratings", default: {}, null: false
+    t.decimal "meter_reading", precision: 15, scale: 2
+    t.string "meter_unit"
+    t.text "next_pm_task"
+    t.date "next_pm_due_date"
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

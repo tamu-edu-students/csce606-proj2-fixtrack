@@ -75,6 +75,56 @@ RSpec.describe "Equipment preventive inspections", type: :request do
     expect(response).to redirect_to(new_user_session_path)
   end
 
+  it "saves fluid levels, a numeric meter reading, and a next-PM proposal without scheduling automatically" do
+    expect do
+      post equipment_equipment_inspections_path(equipment), params: { equipment_inspection: {
+        ratings: ratings.merge("fluid_levels" => "attention"), notes: "Fluid level finding referred to site contact.",
+        meter_reading: "1250.50", meter_unit: "hours", next_pm_task: "Review fluid levels", next_pm_due_date: Date.tomorrow.iso8601
+      } }
+    end.not_to change(PreventiveMaintenanceSchedule, :count)
+    expect(response).to have_http_status(:see_other)
+    inspection = EquipmentInspection.last
+    expect(inspection.meter_reading).to eq(BigDecimal("1250.50"))
+    expect(inspection.ratings["fluid_levels"]).to eq("attention")
+    expect(inspection.next_pm_due_date).to eq(Date.tomorrow)
+    get equipment_preventive_maintenance_schedules_path(equipment)
+    expect(response.body).to include("1250.5 Operating hours", "Review fluid levels", "Schedule proposed PM")
+    html = Nokogiri::HTML(response.body)
+    expect(html.at_css("input[name='equipment_inspection[meter_reading]']")["type"]).to eq("number")
+    get new_equipment_preventive_maintenance_schedule_path(equipment), params: { task: inspection.next_pm_task, due_date: inspection.next_pm_due_date.iso8601 }
+    expect(response.body).to include("Review fluid levels", Date.tomorrow.iso8601)
+  end
+
+  it "rejects nonnumeric, negative, or unitless meter readings" do
+    [ [ "abc", "hours" ], [ "-1", "miles" ], [ "12", "" ], [ "", "cycles" ], [ "12", "unknown" ] ].each do |reading, unit|
+      expect do
+        post equipment_equipment_inspections_path(equipment), params: { equipment_inspection: { ratings: ratings, meter_reading: reading, meter_unit: unit } }
+      end.not_to change(EquipmentInspection, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
+  it "allows a zero counter reading and rejects incomplete or past next-PM proposals" do
+    post equipment_equipment_inspections_path(equipment), params: { equipment_inspection: { ratings: ratings, meter_reading: "0", meter_unit: "cycles" } }
+    expect(response).to have_http_status(:see_other)
+    expect(EquipmentInspection.last.meter_reading).to eq(0)
+    [ [ "Review", "" ], [ "", Date.tomorrow.iso8601 ], [ "Review", Date.current.iso8601 ], [ "Review", "invalid" ] ].each do |task, due|
+      expect do
+        post equipment_equipment_inspections_path(equipment), params: { equipment_inspection: { ratings: ratings, next_pm_task: task, next_pm_due_date: due } }
+      end.not_to change(EquipmentInspection, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
+  it "does not invent a fluid rating for historical inspections" do
+    equipment.equipment_inspections.create!(inspector: user, ratings: ratings)
+    inspection = EquipmentInspection.last
+    inspection.update_columns(ratings: ratings.except("fluid_levels"))
+    get equipment_preventive_maintenance_schedules_path(equipment)
+    expect(response.body).to include("Not recorded on this inspection")
+    expect(inspection.reload.ratings).not_to have_key("fluid_levels")
+  end
+
   it "keeps histories scoped to their equipment and escapes notes" do
     other = Equipment.create!(name: "Other", asset_identifier: "INSP-2", location: "Bay", status: "Available")
     other.equipment_inspections.create!(inspector: user, ratings: ratings, notes: "Other equipment finding")

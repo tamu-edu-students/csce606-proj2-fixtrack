@@ -27,6 +27,6 @@ class EquipmentInspectionsController < ApplicationController
   private
 
   def inspection_params
-    params.require(:equipment_inspection).permit(:notes, ratings: EquipmentInspection::ITEMS.keys)
+    params.require(:equipment_inspection).permit(:notes, :meter_reading, :meter_unit, :next_pm_task, :next_pm_due_date, ratings: EquipmentInspection::ITEMS.keys)
   end
 end
