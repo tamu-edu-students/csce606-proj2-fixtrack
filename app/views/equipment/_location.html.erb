@@ -1,0 +1,12 @@
+<details class="equipment-location">
+  <summary><%= address %></summary>
+  <% query = ERB::Util.url_encode(address) %>
+  <div class="equipment-location__options">
+    <%= link_to "Google Maps", "https://www.google.com/maps/search/?api=1&query=#{query}", target: "_blank", rel: "noopener noreferrer", class: "btn btn-outline-primary btn-sm" %>
+    <%= link_to "Apple Maps", "https://maps.apple.com/?q=#{query}", target: "_blank", rel: "noopener noreferrer", class: "btn btn-outline-primary btn-sm" %>
+    <%= link_to "Waze", "https://www.waze.com/ul?q=#{query}", target: "_blank", rel: "noopener noreferrer", class: "btn btn-outline-primary btn-sm" %>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-copy-address>Copy address</button>
+    <input type="text" value="<%= address %>" readonly aria-label="Address to copy" class="form-control" />
+    <span data-copy-status role="status" class="small"></span>
+  </div>
+</details>

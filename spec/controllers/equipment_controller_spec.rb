@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe EquipmentController, type: :controller do
   render_views
 
-  let(:attributes) { { name: "Oscilloscope", asset_identifier: "LAB-001", location: "Lab A", status: "Available" } }
+  let(:attributes) { { name: "Oscilloscope", asset_identifier: "LAB-001", location: "Lab A", status: "Available", model_number: "M-1", serial_number: "SN-1", equipment_year: 2020 } }
   let(:item) { Equipment.create!(attributes) }
 
   # Issue #4 will supply these Devise methods and the User#manager? role.
@@ -357,11 +357,12 @@ RSpec.describe EquipmentController, type: :controller do
     end
 
     it "displays placeholders when optional record details are absent" do
+      item.update_columns(model_number: nil, serial_number: nil, equipment_year: nil)
       get :show, params: { id: item.id }
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Manufacture date", "Specifications")
-      expect(response.body.scan("Not provided.").length).to eq(5)
+      expect(response.body.scan("Not provided.").length).to eq(6)
     end
   end
 end

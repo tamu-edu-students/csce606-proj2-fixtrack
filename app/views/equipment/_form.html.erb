@@ -1,5 +1,5 @@
 <%= form_with model: equipment, url: equipment.persisted? ? equipment_path(equipment) : equipment_index_path, local: true, class: "equipment-form", data: { turbo: false } do |form| %>
-  <p class="equipment-form__hint">Name, asset identifier, location, and status are required.</p>
+  <p class="equipment-form__hint">Name, asset identifier, location, status, model number, serial number, and equipment year are required.</p>
   <% if equipment.errors.any? %>
     <div role="alert" class="equipment-validation">
       <p>Please correct the following errors:</p>
@@ -12,6 +12,10 @@
   <% end %>
 
   <div class="equipment-form__grid">
+  <div class="equipment-field equipment-field--wide">
+    <%= form.label :customer_name, "Customer name" %>
+    <%= form.text_field :customer_name, maxlength: 200, placeholder: "Customer or organization" %>
+  </div>
   <% [ :name, :asset_identifier, :description, :location, :status ].each do |field| %>
     <% invalid = equipment.errors[field].any? %>
     <div class="equipment-field<%= " equipment-field--wide" if field == :description %>">
@@ -39,13 +43,13 @@
 
   <% [ :model_number, :serial_number ].each do |field| %>
     <div class="equipment-field">
-      <%= form.label field, "#{field.to_s.humanize} (optional)" %>
-      <%= form.text_field field, maxlength: 100 %>
+      <%= form.label field, field == :serial_number ? "Serial number (SN)" : "Model number" %>
+      <%= form.text_field field, maxlength: 100, required: true %>
     </div>
   <% end %>
   <div class="equipment-field">
-    <%= form.label :equipment_year, "Equipment year (optional)" %>
-    <%= form.number_field :equipment_year, min: 1900, max: Date.current.year + 1, step: 1 %>
+    <%= form.label :equipment_year, "Equipment year" %>
+    <%= form.number_field :equipment_year, min: 1900, max: Date.current.year + 1, step: 1, required: true %>
   </div>
   <div class="equipment-field equipment-field--wide">
     <%= form.label :photo, "Equipment photo (optional)" %>

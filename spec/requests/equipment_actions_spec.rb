@@ -5,7 +5,7 @@ RSpec.describe "Equipment actions", type: :request do
 
   let(:company) { Company.create!(name: "Equipment actions company") }
   let(:user) { User.create!(name: "Actions user", email: "actions@example.test", password: "Equipment-test-123!", role: role, company: company) }
-  let!(:equipment) { Equipment.create!(name: "Forklift", asset_identifier: "FL-001", location: "Warehouse", status: "Available") }
+  let!(:equipment) { Equipment.create!(name: "Forklift", asset_identifier: "FL-001", location: "Warehouse", status: "Available", model_number: "M-1", serial_number: "SN-1", equipment_year: 2020) }
 
   %w[admin manager].each do |authorized_role|
     context "as #{authorized_role}" do
@@ -15,7 +15,7 @@ RSpec.describe "Equipment actions", type: :request do
         sign_in user
         get equipment_index_path
         expect(response.body).to include("Add equipment", "Edit equipment", "Delete equipment", "Lock — Do not operate")
-        post equipment_index_path, params: { equipment: { name: "Crane", asset_identifier: "CR-001", location: "Bay", status: "Available" } }
+        post equipment_index_path, params: { equipment: { name: "Crane", asset_identifier: "CR-001", location: "Bay", status: "Available", model_number: "M-2", serial_number: "SN-2", equipment_year: 2020 } }
         expect(response).to have_http_status(:redirect)
         expect(Equipment.exists?(asset_identifier: "CR-001")).to be true
       end
