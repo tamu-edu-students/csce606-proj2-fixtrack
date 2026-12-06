@@ -22,6 +22,8 @@
         <%= image_tag photo_equipment_path(@equipment), alt: "Photo of #{@equipment.name}", class: "equipment-photo" %>
       <% end %>
 <dl class="equipment-details">
+  <dt>Customer name</dt>
+  <dd><%= @equipment.customer_name.presence || "Not provided." %></dd>
   <dt>Model number</dt>
   <dd><%= @equipment.model_number.presence || "Not provided." %></dd>
   <dt>Serial number (SN)</dt>
@@ -35,7 +37,7 @@
   <dd><%= @equipment.description.presence || "No description provided." %></dd>
 
   <dt>Location</dt>
-  <dd><%= @equipment.location %></dd>
+  <dd><%= render "location", address: @equipment.location %></dd>
 
   <dt>Status</dt>
   <dd><span class="equipment-status equipment-status--<%= @equipment.status.parameterize %>"><%= @equipment.status %></span></dd>

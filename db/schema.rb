@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_010000) do
   create_table "companies", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", null: false
@@ -32,6 +32,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_230000) do
     t.integer "equipment_year"
     t.binary "photo_data"
     t.string "photo_content_type"
+    t.string "customer_name"
     t.index ["asset_identifier"], name: "index_equipment_on_asset_identifier", unique: true
   end
 

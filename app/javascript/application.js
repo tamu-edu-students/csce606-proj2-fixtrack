@@ -1,4 +1,19 @@
 // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-copy-address]");
+  if (!button) return;
+  const panel = button.closest(".equipment-location");
+  const input = panel.querySelector("input");
+  const status = panel.querySelector("[data-copy-status]");
+  try {
+    await navigator.clipboard.writeText(input.value);
+    status.textContent = "Address copied.";
+  } catch {
+    input.focus();
+    input.select();
+    status.textContent = "Address selected. Press Ctrl+C or use your device’s Copy command.";
+  }
+});
 
 function scheduleAutoDismissMessages() {
   document.querySelectorAll("[data-auto-dismiss]").forEach((message) => {

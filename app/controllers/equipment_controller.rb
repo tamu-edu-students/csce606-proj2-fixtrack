@@ -54,7 +54,7 @@ class EquipmentController < ApplicationController
   def create
     @equipment = Equipment.new(equipment_params)
     authorize @equipment
-    if @equipment.save
+    if @equipment.save(context: :equipment_details)
       redirect_to equipment_path(@equipment), notice: "Equipment created successfully."
     else
       render :new, status: :unprocessable_content
@@ -67,7 +67,8 @@ class EquipmentController < ApplicationController
 
   def update
     authorize @equipment
-    if @equipment.update(equipment_params)
+    @equipment.assign_attributes(equipment_params)
+    if @equipment.save(context: :equipment_details)
       redirect_to equipment_path(@equipment), notice: "Equipment updated successfully."
     else
       render :edit, status: :unprocessable_content
@@ -111,6 +112,7 @@ class EquipmentController < ApplicationController
       :location,
       :status,
       :manufacture_date,
+      :customer_name,
       :model_number,
       :serial_number,
       :equipment_year,

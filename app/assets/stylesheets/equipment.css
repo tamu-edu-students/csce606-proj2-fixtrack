@@ -1,4 +1,19 @@
 /* Equipment-owned pages. Shared navigation and history styles remain independent. */
+.equipment-location summary {
+  cursor: pointer;
+  color: #0755a6;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.equipment-location__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding-block: .75rem;
+  max-width: 24rem;
+}
+
 .equipment-photo {
   display: block;
   max-width: 100%;

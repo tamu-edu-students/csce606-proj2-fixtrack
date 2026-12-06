@@ -44,7 +44,7 @@
                 <tr>
                   <td><%= link_to item.name, equipment_path(item), class: "equipment-record-link" %></td>
                   <td class="equipment-asset-id"><%= item.asset_identifier %></td>
-                  <td><%= item.location %></td>
+                  <td><%= render "location", address: item.location %></td>
                   <td><span class="equipment-status equipment-status--<%= item.status.parameterize %>"><%= item.status %></span></td>
                   <% if EquipmentPolicy.new(current_user, item).update? %>
                     <td><%= render "actions", equipment: item %></td>

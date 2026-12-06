@@ -13,6 +13,11 @@ class Equipment < ApplicationRecord
   validates :name, :asset_identifier, :location, :status, presence: true
   validates :asset_identifier, uniqueness: true
   validates :status, inclusion: { in: STATUSES }
+  normalizes :customer_name, with: ->(value) { value.strip }
+  validates :customer_name, length: { maximum: 200 }
+  # Require complete identification on user-facing saves, without preventing
+  # legacy records from receiving operational status changes or repairs.
+  validates :model_number, :serial_number, :equipment_year, presence: true, on: :equipment_details
   normalizes :model_number, :serial_number, with: ->(value) { value.strip }
   validates :model_number, :serial_number, length: { maximum: 100 }
   validates :equipment_year, numericality: { only_integer: true, greater_than_or_equal_to: 1900, less_than_or_equal_to: ->(_record) { Date.current.year + 1 } }, allow_nil: true
