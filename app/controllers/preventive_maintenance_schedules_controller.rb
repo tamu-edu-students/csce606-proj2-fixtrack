@@ -20,6 +20,7 @@ class PreventiveMaintenanceSchedulesController < ApplicationController
 
   def new
     @schedule = @equipment.preventive_maintenance_schedules.build
+    @schedule.assign_attributes(params.permit(:task, :due_date).to_h)
   end
 
   def create

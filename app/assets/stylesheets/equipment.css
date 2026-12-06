@@ -1,6 +1,6 @@
 /* Equipment-owned pages. Shared navigation and history styles remain independent. */
-.inspection-item { border-bottom: 1px solid #e2e2e8; padding-block: 1rem; }
-.inspection-item legend { font-size: 1rem; font-weight: 600; }
+.inspection-item, .inspection-proposal { border-bottom: 1px solid #e2e2e8; padding-block: 1rem; }
+.inspection-item legend, .inspection-proposal legend { font-size: 1rem; font-weight: 600; }
 .inspection-choices { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
 .inspection-choices label { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; cursor: pointer; }
 .inspection-choices input { width: 1.2rem; height: 1.2rem; }
