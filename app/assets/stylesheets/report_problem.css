@@ -1,0 +1,184 @@
+
+/* Report form styling follows the existing Equipment page visual language. */
+
+.report-problem {
+  --report-border: #e2e2e8;
+  --report-muted: #565762;
+
+  width: 100%;
+  max-width: 68rem;
+  margin: 0 auto;
+  color: #212529;
+}
+
+.report-problem__heading {
+  margin-bottom: 1.75rem;
+}
+
+.report-problem__eyebrow {
+  margin: 0 0 0.5rem;
+  color: #0759a5;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.report-problem__heading h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.8rem, 3.5vw, 2.75rem);
+  font-weight: 700;
+}
+
+.report-problem__heading > p:last-child {
+  margin: 0;
+  color: var(--report-muted);
+}
+
+.report-problem__card {
+  overflow: hidden;
+  border: 1px solid var(--report-border);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.5rem 2rem rgb(24 24 27 / 5%);
+}
+
+.report-problem__card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--report-border);
+}
+
+.report-problem__card-heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.report-problem__card-heading p {
+  margin: 0.35rem 0 0;
+  color: var(--report-muted);
+  font-size: 0.9rem;
+}
+
+.report-problem__required-note {
+  color: var(--report-muted);
+  font-size: 0.8rem;
+}
+
+.report-problem__form {
+  padding: 1.5rem;
+}
+
+.report-problem__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.report-problem__field {
+  min-width: 0;
+}
+
+.report-problem__field--wide {
+  grid-column: 1 / -1;
+}
+
+.report-problem__field label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.report-problem__field input,
+.report-problem__field select,
+.report-problem__field textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #adb5bd;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #212529;
+  font: inherit;
+}
+
+.report-problem__field textarea {
+  min-height: 9rem;
+  resize: vertical;
+}
+
+.report-problem__field :is(input, select, textarea):focus-visible {
+  outline: 3px solid #86b7fe;
+  outline-offset: 2px;
+  border-color: #0d6efd;
+}
+
+.report-problem__field [aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.report-problem__field-error {
+  margin: 0.4rem 0 0;
+  color: #b42318;
+  font-size: 0.9rem;
+}
+
+.report-problem__validation {
+  margin: 1.5rem 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid #f1b7b4;
+  border-radius: 0.5rem;
+  background: #fff2f1;
+  color: #842029;
+}
+
+.report-problem__validation h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.report-problem__validation ul {
+  margin: 0;
+}
+
+.report-problem__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--report-border);
+}
+
+.report-problem__actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+@media (max-width: 40rem) {
+  .report-problem__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .report-problem__card-heading,
+  .report-problem__form {
+    padding: 1rem;
+  }
+
+  .report-problem__actions .btn {
+    flex: 1 1 auto;
+  }
+}

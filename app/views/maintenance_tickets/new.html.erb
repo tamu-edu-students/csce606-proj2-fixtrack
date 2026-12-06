@@ -1,68 +1,102 @@
-<h1>Report an Equipment Problem</h1>
 
-<% if @maintenance_ticket.errors.any? %>
-  <div role="alert">
-    <h2>Please correct the following errors:</h2>
-    <ul>
-      <% @maintenance_ticket.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  </div>
-<% end %>
+<%= stylesheet_link_tag "report_problem", "data-turbo-track": "reload" %>
 
-<%= form_with model: @maintenance_ticket do |form| %>
-  <div>
-    <%= form.label :equipment_id, "Equipment" %>
-    <%= form.collection_select :equipment_id,
-        Equipment.order(:name), :id, :name,
-        { prompt: "Select equipment" },
-        { required: true,
-          "aria-invalid": @maintenance_ticket.errors[:equipment].any? ||
-                          @maintenance_ticket.errors[:equipment_id].any? } %>
+<%# Keep the existing ticket form and validation behavior while matching the Equipment page styling. %>
+<div class="report-problem">
+  <header class="report-problem__heading">
+    <p class="report-problem__eyebrow">MAINTENANCE REQUEST</p>
+    <h1>Report an Equipment Problem</h1>
+    <p>Describe an equipment issue so the maintenance team can review it.</p>
+  </header>
 
-    <% (@maintenance_ticket.errors[:equipment] +
-        @maintenance_ticket.errors[:equipment_id]).each do |message| %>
-      <p role="alert"><%= message %></p>
+  <section class="report-problem__card">
+    <div class="report-problem__card-heading">
+      <div>
+        <h2>Problem Details</h2>
+        <p>Provide the information below to submit a maintenance ticket.</p>
+      </div>
+      <span class="report-problem__required-note">All fields required</span>
+    </div>
+
+    <% if @maintenance_ticket.errors.any? %>
+      <div class="report-problem__validation" role="alert">
+        <h3>Please correct the following errors:</h3>
+        <ul>
+          <% @maintenance_ticket.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
     <% end %>
-  </div>
 
-  <div>
-    <%= form.label :title, "Problem Title" %>
-    <%= form.text_field :title,
-        required: true,
-        "aria-invalid": @maintenance_ticket.errors[:title].any? %>
+    <%= form_with model: @maintenance_ticket, class: "report-problem__form" do |form| %>
+      <div class="report-problem__grid">
+        <div class="report-problem__field report-problem__field--wide">
+          <%= form.label :equipment_id, "Equipment" %>
 
-    <% @maintenance_ticket.errors[:title].each do |message| %>
-      <p role="alert"><%= message %></p>
+          <%= form.collection_select :equipment_id,
+              Equipment.order(:name), :id, :name,
+              { prompt: "Select equipment" },
+              { required: true,
+                "aria-invalid": @maintenance_ticket.errors[:equipment].any? ||
+                                @maintenance_ticket.errors[:equipment_id].any? } %>
+
+          <% (@maintenance_ticket.errors[:equipment] +
+              @maintenance_ticket.errors[:equipment_id]).each do |message| %>
+            <p class="report-problem__field-error" role="alert"><%= message %></p>
+          <% end %>
+        </div>
+
+        <div class="report-problem__field">
+          <%= form.label :title, "Problem Title" %>
+
+          <%= form.text_field :title,
+              placeholder: "Briefly describe the problem",
+              required: true,
+              "aria-invalid": @maintenance_ticket.errors[:title].any? %>
+
+          <% @maintenance_ticket.errors[:title].each do |message| %>
+            <p class="report-problem__field-error" role="alert"><%= message %></p>
+          <% end %>
+        </div>
+
+        <div class="report-problem__field">
+          <%= form.label :priority, "Priority" %>
+
+          <%= form.select :priority,
+              [ [ "Low", "low" ], [ "Medium", "medium" ], [ "High", "high" ] ],
+              { prompt: "Select priority" },
+              { required: true,
+                "aria-invalid": @maintenance_ticket.errors[:priority].any? } %>
+
+          <% @maintenance_ticket.errors[:priority].each do |message| %>
+            <p class="report-problem__field-error" role="alert"><%= message %></p>
+          <% end %>
+        </div>
+
+        <div class="report-problem__field report-problem__field--wide">
+          <%= form.label :description, "Problem Description" %>
+
+          <%= form.text_area :description,
+              rows: 6,
+              placeholder: "Describe the issue, symptoms, and any additional details...",
+              required: true,
+              "aria-invalid": @maintenance_ticket.errors[:description].any? %>
+
+          <% @maintenance_ticket.errors[:description].each do |message| %>
+            <p class="report-problem__field-error" role="alert"><%= message %></p>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="report-problem__actions">
+        <%= link_to "Cancel",
+                    maintenance_tickets_path,
+                    class: "btn btn-outline-secondary" %>
+
+        <%= form.submit "Submit Problem Report",
+                        class: "btn btn-primary" %>
+      </div>
     <% end %>
-  </div>
-
-  <div>
-    <%= form.label :description, "Problem Description" %>
-    <%= form.text_area :description,
-        required: true,
-        "aria-invalid": @maintenance_ticket.errors[:description].any? %>
-
-    <% @maintenance_ticket.errors[:description].each do |message| %>
-      <p role="alert"><%= message %></p>
-    <% end %>
-  </div>
-
-  <div>
-    <%= form.label :priority, "Priority" %>
-    <%= form.select :priority,
-        [["Low", "low"], ["Medium", "medium"], ["High", "high"]],
-        { prompt: "Select priority" },
-        { required: true,
-          "aria-invalid": @maintenance_ticket.errors[:priority].any? } %>
-
-    <% @maintenance_ticket.errors[:priority].each do |message| %>
-      <p role="alert"><%= message %></p>
-    <% end %>
-  </div>
-
-  <div>
-    <%= form.submit "Submit Problem Report" %>
-  </div>
-<% end %>
+  </section>
+</div>
