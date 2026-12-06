@@ -105,9 +105,15 @@ RSpec.describe "View submitted tickets", type: :request do
       expect(response.body).to include("Alex Technician")
 
       html = Nokogiri::HTML(response.body)
-      expect(html.css("thead th").map(&:text)).to include("Date reported")
+      expect(html.css("thead th").map { |header| header.text.gsub(/[↑↓]/, "").strip })
+        .to eq([ "Ticket ID / Title", "Equipment", "Reporter", "Priority", "Status", "Assignee", "Reported" ])
+      expect(html.at_css(".maintenance-ticket-list__ticket-id").text).to eq("##{ticket.id}")
+      expect(html.at_css(".maintenance-ticket-list__ticket-link").text).to include("Pump Needs Repair")
+      expect(html.at_css(".maintenance-ticket-list__asset-id").text).to eq("PUMP-SUBMITTED-01")
+      expect(html.at_css(".maintenance-ticket-list__badge--medium").text).to eq("Medium")
+      expect(html.at_css(".maintenance-ticket-list__badge--status").text).to eq("Submitted")
       expect(html.at_css("tbody time")["datetime"]).to eq(ticket.created_at.to_date.iso8601)
-      expect(html.at_css("tbody time").text).to eq(ticket.created_at.to_date.to_fs(:long))
+      expect(html.at_css("tbody time").text).to eq(ticket.created_at.to_date.strftime("%b %-d, %Y"))
     end
 
     it "shows Unassigned when no technician is assigned" do
