@@ -10,7 +10,26 @@
         <%= link_to "Schedule preventive maintenance", new_equipment_preventive_maintenance_schedule_path(@equipment), class: "btn btn-primary" %>
       <% end %>
     </header>
-    <%= render "equipment_inspections/checklist" %>
+    <% if PreventiveMaintenanceSchedulePolicy.new(current_user, PreventiveMaintenanceSchedule).create? %>
+      <section class="equipment-card equipment-card--padded mb-4" aria-label="Schedule preventive maintenance">
+        <%= form_with model: @schedule, url: equipment_preventive_maintenance_schedules_path(@equipment), local: true, class: "equipment-form", data: { turbo: false } do |form| %>
+          <div class="equipment-form__grid">
+            <div class="equipment-field">
+              <%= form.label :task, "Proposed next PM task" %>
+              <%= form.text_field :task, required: true %>
+            </div>
+            <div class="equipment-field">
+              <%= form.label :due_date, "Proposed next PM date" %>
+              <%= form.date_field :due_date, required: true, min: Date.tomorrow.iso8601 %>
+            </div>
+          </div>
+          <p>Enter a task and a date after today. Submitting creates scheduled preventive maintenance.</p>
+          <%= form.submit "Schedule preventive maintenance", class: "btn btn-primary" %>
+        <% end %>
+      </section>
+    <% else %>
+      <%= render "equipment_inspections/checklist" %>
+    <% end %>
     <section class="equipment-card" aria-labelledby="equipment-schedule-title">
       <header class="equipment-card__heading">
         <h2 id="equipment-schedule-title">Scheduled work</h2>

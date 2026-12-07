@@ -8,7 +8,7 @@ class PreventiveMaintenanceSchedulePolicy
   end
 
   def create?
-    @user&.manager? || false
+    @user && %w[admin manager].include?(@user.role)
   end
 
   alias_method :new?, :create?

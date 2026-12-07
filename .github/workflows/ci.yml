@@ -37,6 +37,7 @@ jobs:
           spec/requests/equipment_photos_spec.rb
           spec/requests/equipment_location_spec.rb
           spec/requests/equipment_inspections_spec.rb
+          spec/requests/manager_pm_page_spec.rb
           spec/models/equipment_spec.rb
 
       - name: Check preventive maintenance without JavaScript

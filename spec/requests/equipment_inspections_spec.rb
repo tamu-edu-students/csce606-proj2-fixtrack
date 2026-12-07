@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Equipment preventive inspections", type: :request do
   include Devise::Test::IntegrationHelpers
   let(:company) { Company.create!(name: "Inspection company") }
-  let(:user) { User.create!(name: "Inspector", email: "inspector@example.test", password: "Equipment-test-123!", role: "manager", company: company) }
+  let(:user) { User.create!(name: "Inspector", email: "inspector@example.test", password: "Equipment-test-123!", role: "technician", company: company) }
   let!(:equipment) { Equipment.create!(name: "Shuttle", asset_identifier: "INSP-1", location: "Bay", status: "Available") }
   let(:ratings) { EquipmentInspection::ITEMS.keys.index_with { "good" } }
   before { sign_in user }
@@ -29,7 +29,12 @@ RSpec.describe "Equipment preventive inspections", type: :request do
       expect(saved.equipment).to eq(equipment)
       expect(saved.ratings["interior"]).to eq("na")
       get equipment_preventive_maintenance_schedules_path(equipment)
-      expect(response.body).to include("Routine inspection", "Inspector", "Not applicable")
+      if role == "technician"
+        expect(response.body).to include("Routine inspection", "Inspector", "Not applicable")
+      else
+        expect(response.body).to include("Proposed next PM task", "Schedule preventive maintenance")
+        expect(response.body).not_to include("Overall exterior condition", "Save inspection")
+      end
     end
   end
 
@@ -88,9 +93,10 @@ RSpec.describe "Equipment preventive inspections", type: :request do
     expect(inspection.ratings["fluid_levels"]).to eq("attention")
     expect(inspection.next_pm_due_date).to eq(Date.tomorrow)
     get equipment_preventive_maintenance_schedules_path(equipment)
-    expect(response.body).to include("1250.5 Operating hours", "Review fluid levels", "Schedule proposed PM")
+    expect(response.body).to include("1250.5 Operating hours", "Review fluid levels")
     html = Nokogiri::HTML(response.body)
     expect(html.at_css("input[name='equipment_inspection[meter_reading]']")["type"]).to eq("number")
+    user.update!(role: "manager")
     get new_equipment_preventive_maintenance_schedule_path(equipment), params: { task: inspection.next_pm_task, due_date: inspection.next_pm_due_date.iso8601 }
     expect(response.body).to include("Review fluid levels", Date.tomorrow.iso8601)
   end
