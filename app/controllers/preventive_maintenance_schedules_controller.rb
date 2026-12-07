@@ -13,6 +13,7 @@ class PreventiveMaintenanceSchedulesController < ApplicationController
   end
 
   def index
+    @schedule = @equipment.preventive_maintenance_schedules.build
     @schedules = @equipment.preventive_maintenance_schedules.order(:due_date, :id)
     @inspection = @equipment.equipment_inspections.build
     @inspections = @equipment.equipment_inspections.includes(:inspector).order(created_at: :desc, id: :desc).limit(20)

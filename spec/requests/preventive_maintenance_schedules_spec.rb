@@ -13,7 +13,7 @@ RSpec.describe "Preventive maintenance schedules", type: :request do
   it "saves exactly one schedule and displays it after redirect and reload" do
     get new_equipment_preventive_maintenance_schedule_path(equipment)
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Task", "Due date", "Save schedule")
+    expect(response.body).to include("Task", "Due date", "Schedule preventive maintenance")
 
     expect do
       post equipment_preventive_maintenance_schedules_path(equipment), params: payload

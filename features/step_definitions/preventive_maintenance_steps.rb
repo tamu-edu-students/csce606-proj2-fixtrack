@@ -26,7 +26,7 @@ When("I save a future preventive maintenance task") do
   click_link "Schedule preventive maintenance", exact: true
   fill_in "Task", with: "Inspect bearings"
   fill_in "Due date", with: Date.tomorrow.iso8601
-  click_button "Save schedule"
+  click_button "Schedule preventive maintenance"
 end
 
 Then("I can see the saved preventive maintenance task") do
@@ -46,13 +46,13 @@ When("I submit preventive maintenance due {string}") do |relative_date|
   visit new_equipment_preventive_maintenance_schedule_path(@scheduled_equipment)
   fill_in "Task", with: "Inspect bearings"
   fill_in "Due date", with: date.iso8601
-  click_button "Save schedule"
+  click_button "Schedule preventive maintenance"
 end
 
 When("I submit preventive maintenance without a task") do
   visit new_equipment_preventive_maintenance_schedule_path(@scheduled_equipment)
   fill_in "Due date", with: Date.tomorrow.iso8601
-  click_button "Save schedule"
+  click_button "Schedule preventive maintenance"
 end
 
 Then("I should see the preventive maintenance error {string}") do |message|
